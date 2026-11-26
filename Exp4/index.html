@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiment 4: Dining Reservation Management System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="container">
+    <!-- Academic Header -->
+    <header class="academic-header">
+      <div>
+        <p class="institution-meta">Backend Programming (23CSEDE11) &bull; 5th Semester &bull; USN: 24BTRCN097</p>
+        <h1>Experiment 4: Customer Directory &amp; React Update Tracker</h1>
+        <div class="header-tags">
+          <span class="tag">Exp 1: Floor Plan</span>
+          <span class="tag">Exp 2: Booking Engine</span>
+          <span class="tag">Exp 3: Express CRUD &amp; Alteration</span>
+          <span class="tag tag-react">Exp 4: React State &amp; Props</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <nav class="nav-tabs">
+          <a href="index.html" class="nav-tab active">📋 Directory &amp; Dashboard</a>
+          <a href="register.html" class="nav-tab">➕ New Customer Registration</a>
+        </nav>
+        <button class="btn btn-outline-danger" id="btn-reset-db" title="Empties records.json and altered-data.json before demonstration">
+          🔄 Reset Database (Empty JSON)
+        </button>
+        <a href="register.html" class="btn btn-primary" id="btn-open-create">
+          ➕ New Customer Registration
+        </a>
+      </div>
+    </header>
+
+    <!-- REACT LIVE UPDATE NOTIFICATION ROOT -->
+    <div id="react-update-root">
+      <!-- React UpdateAcknowledgement component mounts here -->
+    </div>
+
+    <!-- Summary Metrics Grid -->
+    <section class="summary-grid" aria-label="System Metrics">
+      <div class="summary-card">
+        <span class="summary-label">Total Registrations</span>
+        <span class="summary-value" id="stat-total">0</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Confirmed Bookings</span>
+        <span class="summary-value" id="stat-confirmed">0</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Altered Bookings</span>
+        <span class="summary-value" id="stat-altered">0</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Total Tables Reserved</span>
+        <span class="summary-value" id="stat-tables">0</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Total Seating Capacity</span>
+        <span class="summary-value" id="stat-chairs">0</span>
+      </div>
+      <div class="summary-card highlight">
+        <span class="summary-label">Total Record Updates</span>
+        <span class="summary-value" id="stat-react-updates">0</span>
+      </div>
+    </section>
+
+    <!-- Main Workspace: Directory Table + Interactive Floor Plan Dossier -->
+    <div class="workspace-layout">
+      <!-- Left: Customer Registrations Directory -->
+      <section class="panel" id="directory-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Customer Registrations Directory</h2>
+          <span class="tag" id="record-count-tag">0 records</span>
+        </div>
+        <div class="panel-controls">
+          <input type="text" id="search-input" class="search-input" placeholder="Search by ID (CUST001), Name, Phone, Day..." />
+          <select id="status-filter" class="filter-select">
+            <option value="All">All Statuses</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Altered">Altered</option>
+            <option value="Pending">Pending</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="table-container">
+          <table class="data-table" id="customers-table">
+            <thead>
+              <tr>
+                <th>Customer ID</th>
+                <th>Username</th>
+                <th>Phone</th>
+                <th>Event Date &amp; Day</th>
+                <th>Hall &amp; Seating</th>
+                <th>Status</th>
+                <th>Update Count</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="customers-tbody">
+              <tr>
+                <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 32px;">
+                  No registrations found in records.json. Click "New Customer Registration" or the quick-add buttons above!
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Right: Exp 1 Interactive Floor Plan & Customer Inspection Dossier -->
+      <aside class="panel" id="inspection-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Dining Hall Floor Plan Preview</h2>
+          <span class="tag" id="preview-tag">Select a customer</span>
+        </div>
+        <div class="floor-preview-box">
+          <div class="floor-meta-row">
+            <span id="preview-hall-dim">Dimension: 30m × 25m</span>
+            <span id="preview-layout-style">Style: Standard</span>
+          </div>
+          <div class="preview-stats-bar" id="sidebar-preview-info">
+            <span>4 Tables &bull; 16 Chairs (4 seats/table) &bull; ROUND</span>
+          </div>
+          <div class="hall-boundary">
+            <div class="hall-grid" id="floor-grid">
+              <!-- Tables and chairs rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <div class="dossier-card">
+          <h3 style="font-size: 13px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">
+            Customer Dossier
+          </h3>
+          <div class="dossier-grid" id="dossier-content">
+            <div class="dossier-item">
+              <span class="dossier-label">Customer ID</span>
+              <span class="dossier-value" id="dos-id">—</span>
+            </div>
+            <div class="dossier-item">
+              <span class="dossier-label">Username</span>
+              <span class="dossier-value" id="dos-name">—</span>
+            </div>
+            <div class="dossier-item">
+              <span class="dossier-label">Contact Phone</span>
+              <span class="dossier-value" id="dos-phone">—</span>
+            </div>
+            <div class="dossier-item">
+              <span class="dossier-label">Event Date</span>
+              <span class="dossier-value" id="dos-date">—</span>
+            </div>
+            <div class="dossier-item">
+              <span class="dossier-label">Table Shape</span>
+              <span class="dossier-value" id="dos-table-type">—</span>
+            </div>
+            <div class="dossier-item">
+              <span class="dossier-label">Update Count</span>
+              <span class="dossier-value" id="dos-update-count" style="color: #0284c7;">0</span>
+            </div>
+            <div class="dossier-item" style="grid-column: 1 / -1;">
+              <span class="dossier-label">Active Add-on Services</span>
+              <span class="dossier-value" id="dos-services">None selected</span>
+            </div>
+            <div class="dossier-item" style="grid-column: 1 / -1;">
+              <span class="dossier-label">Custom Fields (Exp 3 Alterations)</span>
+              <div class="dossier-value" id="dos-custom-fields" style="font-weight: 500;">None</div>
+            </div>
+            <div class="dossier-item" style="grid-column: 1 / -1;">
+              <span class="dossier-label">Alteration Notes</span>
+              <span class="dossier-value" id="dos-notes" style="font-style: italic; color: var(--text-muted);">None</span>
+            </div>
+            <div class="dossier-item" style="grid-column: 1 / -1;">
+              <span class="dossier-label">Last Altered Timestamp</span>
+              <span class="dossier-value" id="dos-altered-at" style="font-size: 11.5px; color: var(--text-muted);">Not Altered</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 1: CREATE CUSTOMER REGISTRATION (POST /api/customers)
+       ========================================================================== -->
+  <div class="modal-backdrop" id="modal-create">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Create Customer Registration</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modal-create')">&times;</button>
+      </div>
+      <form id="form-create" onsubmit="handleCreateSubmit(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Auto-Generated Customer ID</label>
+              <input type="text" id="create-cust-id" class="form-input" disabled value="Auto: CUST001" />
+              <span class="immutable-hint">ℹ️ Sequential serial ID (e.g., CUST001, CUST002)</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Customer Name (Username) <span class="req">*</span></label>
+              <input type="text" id="create-name" class="form-input" placeholder="e.g. Rahul Sharma" required
+                oninput="validateUsernameNoNumbers(this, 'create-name-error')" />
+              <span class="error-text" id="create-name-error">
+                ⚠️ Rule: Username must NOT contain numbers. Only alphabetic characters and spaces allowed.
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Phone Number (10 digits) <span class="req">*</span></label>
+              <input type="tel" id="create-phone" class="form-input" placeholder="e.g. 9876543210" pattern="[0-9]{10}" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Event Date <span class="req">*</span></label>
+              <input type="date" id="create-date" class="form-input" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Day of Week <span class="req">*</span></label>
+              <select id="create-day" class="form-select" required>
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday" selected>Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+                <option value="Sunday">Sunday</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Hall Dimensions (Width × Length in meters)</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="number" id="create-width" class="form-input" value="30" min="5" max="50" placeholder="Width (m)" oninput="updateCreateFloorPreview()" />
+                <input type="number" id="create-length" class="form-input" value="25" min="5" max="50" placeholder="Length (m)" oninput="updateCreateFloorPreview()" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Tables Count <span class="req">*</span></label>
+              <input type="number" id="create-tables" class="form-input" value="4" min="1" max="50" required
+                oninput="updateCreateFloorPreview()" onchange="updateCreateFloorPreview()" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Chairs Count <span class="req">*</span></label>
+              <input type="number" id="create-chairs" class="form-input" value="16" min="1" max="500" required
+                oninput="updateCreateFloorPreview()" onchange="updateCreateFloorPreview()" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Table Shape</label>
+              <select id="create-table-type" class="form-select"
+                oninput="updateCreateFloorPreview()" onchange="updateCreateFloorPreview()">
+                <option value="round" selected>Round Table</option>
+                <option value="square">Square Table</option>
+                <option value="rectangle">Rectangle Table</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Layout Style</label>
+              <select id="create-layout-style" class="form-select">
+                <option value="standard" selected>Standard Layout</option>
+                <option value="spacious">Spacious Layout</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Live Floor Plan Preview (Chairs Update in Real-time)</label>
+              <div class="preview-stats-bar" id="create-preview-info">
+                <span>4 Tables &bull; 16 Chairs (4 seats/table) &bull; ROUND</span>
+              </div>
+              <div class="hall-boundary" style="height: 180px;">
+                <div class="hall-grid" id="create-grid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-create')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-create">Create Registration</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2: UPDATE CUSTOMER REGISTRATION (PUT /api/customers/:id)
+       RULES: Customer ID and Username CANNOT be changed!
+       ========================================================================== -->
+  <div class="modal-backdrop" id="modal-update">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Update Customer Registration</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modal-update')">&times;</button>
+      </div>
+      <form id="form-update" onsubmit="handleUpdateSubmit(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <!-- IMMUTABLE CUSTOMER ID -->
+            <div class="form-group">
+              <label class="form-label">Customer ID (Locked)</label>
+              <input type="text" id="update-cust-id" class="form-input" readonly disabled />
+              <span class="immutable-hint">🔒 Rule: Customer ID is fixed and cannot be changed.</span>
+            </div>
+
+            <!-- IMMUTABLE USERNAME -->
+            <div class="form-group">
+              <label class="form-label">Username (Locked)</label>
+              <input type="text" id="update-name" class="form-input" readonly disabled />
+              <span class="immutable-hint">🔒 Rule: Username cannot be changed during updates.</span>
+            </div>
+
+            <!-- EDITABLE FIELDS -->
+            <div class="form-group">
+              <label class="form-label">Phone Number <span class="req">*</span></label>
+              <input type="tel" id="update-phone" class="form-input" pattern="[0-9]{10}" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Event Date <span class="req">*</span></label>
+              <input type="date" id="update-date" class="form-input" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Day of Week <span class="req">*</span></label>
+              <select id="update-day" class="form-select" required>
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+                <option value="Sunday">Sunday</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Hall Dimensions (Width × Length in meters)</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="number" id="update-width" class="form-input" min="5" max="50" oninput="updateUpdateFloorPreview()" />
+                <input type="number" id="update-length" class="form-input" min="5" max="50" oninput="updateUpdateFloorPreview()" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Tables Count <span class="req">*</span></label>
+              <input type="number" id="update-tables" class="form-input" min="1" max="50" required
+                oninput="updateUpdateFloorPreview()" onchange="updateUpdateFloorPreview()" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Chairs Count <span class="req">*</span></label>
+              <input type="number" id="update-chairs" class="form-input" min="1" max="500" required
+                oninput="updateUpdateFloorPreview()" onchange="updateUpdateFloorPreview()" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Table Shape</label>
+              <select id="update-table-type" class="form-select"
+                oninput="updateUpdateFloorPreview()" onchange="updateUpdateFloorPreview()">
+                <option value="round">Round Table</option>
+                <option value="square">Square Table</option>
+                <option value="rectangle">Rectangle Table</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Layout Style</label>
+              <select id="update-layout-style" class="form-select">
+                <option value="standard">Standard Layout</option>
+                <option value="spacious">Spacious Layout</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Live Floor Plan Preview (Chairs Update in Real-time)</label>
+              <div class="preview-stats-bar" id="update-preview-info">
+                <span>4 Tables &bull; 16 Chairs (4 seats/table) &bull; ROUND</span>
+              </div>
+              <div class="hall-boundary" style="height: 180px;">
+                <div class="hall-grid" id="update-grid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-update')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-update">
+            💾 Save &amp; Update Record
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 3: ALTER REGISTRATION (PATCH /api/customers/:id/alter) - AS IN EXP 3
+       Modify Status, Add-on Services, Custom Fields, and Notes
+       ========================================================================== -->
+  <div class="modal-backdrop" id="modal-alter">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Alter Registration</h3>
+          <p style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
+            PATCH /api/customers/:id/alter &bull; Modify Status, Add-on Services, Custom Fields, and Notes
+          </p>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('modal-alter')">&times;</button>
+      </div>
+
+      <div id="alter-error" class="alert-banner alert-error" style="margin: 14px 24px 0; display: none;"></div>
+
+      <form id="form-alter" onsubmit="handleAlterSubmit(event)">
+        <input type="hidden" id="alter-target-id" />
+
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label">Customer Identifier</label>
+              <input type="text" id="alter-display-id" class="form-input" disabled style="background: var(--bg-subtle); font-weight: 600;" />
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Registration Status <span class="req">*</span></label>
+              <select id="alter-status" class="form-select" required>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Altered" selected>Altered</option>
+                <option value="Pending">Pending</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Add-on Services / Special Facilities (Exp 3)</label>
+              <div class="services-checkbox-grid">
+                <label class="checkbox-pill">
+                  <input type="checkbox" name="alter-services" value="Catering Service" />
+                  <span>Catering Service</span>
+                </label>
+                <label class="checkbox-pill">
+                  <input type="checkbox" name="alter-services" value="Audio / Visual Equipment" />
+                  <span>Audio / Visual Equipment</span>
+                </label>
+                <label class="checkbox-pill">
+                  <input type="checkbox" name="alter-services" value="Stage &amp; Lighting Setup" />
+                  <span>Stage &amp; Lighting Setup</span>
+                </label>
+                <label class="checkbox-pill">
+                  <input type="checkbox" name="alter-services" value="Floral Decoration" />
+                  <span>Floral Decoration</span>
+                </label>
+                <label class="checkbox-pill">
+                  <input type="checkbox" name="alter-services" value="Acoustic Dampening" />
+                  <span>Acoustic Dampening</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Custom Fields Container (Exact Exp 3 Feature) -->
+            <div class="form-group full-width">
+              <label class="form-label">Custom Fields (Optional - Exp 3)</label>
+              <div id="alter-custom-fields-container" style="display: flex; flex-direction: column; gap: 8px;"></div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="addCustomFieldRow()" style="align-self: flex-start; margin-top: 6px;">
+                + Add Custom Field
+              </button>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Alteration Notes &amp; Special Instructions</label>
+              <textarea id="alter-notes" class="form-textarea" rows="3"
+                placeholder="Enter notes detailing changes requested by customer or management..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-alter')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-alter"
+            style="background: var(--warning); border-color: var(--warning); color: #ffffff;">
+            🔧 Apply Alterations (PATCH)
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 4: DELETE REGISTRATION (DELETE /api/customers/:id)
+       ========================================================================== -->
+  <div class="modal-backdrop" id="modal-delete">
+    <div class="modal-dialog" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Delete Registration</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modal-delete')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.5;">
+          Are you sure you want to delete registration <strong id="delete-target-id" style="color: var(--danger);"></strong> 
+          for <strong id="delete-target-name"></strong>?
+        </p>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">
+          This action will permanently remove this customer from records.json and altered-data.json.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-delete')">Cancel</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-delete" onclick="confirmDelete()">
+          🗑️ Delete Record
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       REACT 18 VENDOR SCRIPTS (Offline Local Support)
+       ========================================================================== -->
+  <script src="vendor/react.production.min.js"></script>
+  <script src="vendor/react-dom.production.min.js"></script>
+
+  <!-- ==========================================================================
+       REACT LOGIC FILE (Module 4 React State & Props)
+       ========================================================================== -->
+  <script src="react-update-tracker.js"></script>
+
+  <!-- ==========================================================================
+       APPLICATION ORCHESTRATION SCRIPT
+       ========================================================================== -->
+  <script>
+    // State management for UI
+    let customersList = [];
+    let selectedCustomerId = null;
+    let deletingCustomerId = null;
+
+    function getFutureDate(daysAhead) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysAhead);
+      return d.toISOString().split('T')[0];
+    }
+
+    // Initialize application
+    document.addEventListener('DOMContentLoaded', () => {
+      fetchCustomers();
+
+      // Search & filter listeners
+      document.getElementById('search-input').addEventListener('input', fetchCustomers);
+      document.getElementById('status-filter').addEventListener('change', fetchCustomers);
+
+      // Reset DB button
+      document.getElementById('btn-reset-db').addEventListener('click', handleResetDatabase);
+
+      // Set default date in create modal
+      document.getElementById('create-date').min = new Date().toISOString().split('T')[0];
+      document.getElementById('create-date').value = getFutureDate(3);
+
+      // Attach live preview listeners for Create Modal
+      ['input', 'change', 'keyup'].forEach(evt => {
+        document.getElementById('create-tables').addEventListener(evt, updateCreateFloorPreview);
+        document.getElementById('create-chairs').addEventListener(evt, updateCreateFloorPreview);
+        document.getElementById('create-table-type').addEventListener(evt, updateCreateFloorPreview);
+        document.getElementById('create-width').addEventListener(evt, updateCreateFloorPreview);
+        document.getElementById('create-length').addEventListener(evt, updateCreateFloorPreview);
+
+        document.getElementById('update-tables').addEventListener(evt, updateUpdateFloorPreview);
+        document.getElementById('update-chairs').addEventListener(evt, updateUpdateFloorPreview);
+        document.getElementById('update-table-type').addEventListener(evt, updateUpdateFloorPreview);
+        document.getElementById('update-width').addEventListener(evt, updateUpdateFloorPreview);
+        document.getElementById('update-length').addEventListener(evt, updateUpdateFloorPreview);
+      });
+
+      updateCreateFloorPreview();
+    });
+
+    // Live preview update handlers
+    function updateCreateFloorPreview() {
+      const tables = document.getElementById('create-tables').value;
+      const chairs = document.getElementById('create-chairs').value;
+      const shape = document.getElementById('create-table-type').value;
+      renderFloorPlanGrid('create-grid', tables, shape, chairs, 'create-preview-info');
+    }
+
+    function updateUpdateFloorPreview() {
+      const tables = document.getElementById('update-tables').value;
+      const chairs = document.getElementById('update-chairs').value;
+      const shape = document.getElementById('update-table-type').value;
+      renderFloorPlanGrid('update-grid', tables, shape, chairs, 'update-preview-info');
+    }
+
+    // RULE VALIDATION: Username must NOT contain numbers
+    function validateUsernameNoNumbers(input, errorElementId) {
+      const errorEl = document.getElementById(errorElementId);
+      const val = input.value;
+      if (/\d/.test(val)) {
+        errorEl.classList.add('active');
+        input.setCustomValidity('Username cannot contain numbers.');
+      } else {
+        errorEl.classList.remove('active');
+        input.setCustomValidity('');
+      }
+    }
+
+    // Fetch customers from Express API
+    async function fetchCustomers() {
+      const query = document.getElementById('search-input').value.trim();
+      const status = document.getElementById('status-filter').value;
+
+      try {
+        const url = `/api/customers?q=${encodeURIComponent(query)}&status=${encodeURIComponent(status)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.success) {
+          customersList = data.customers || [];
+          renderTable(customersList);
+          updateMetrics(customersList);
+
+          if (customersList.length > 0) {
+            const currentSelected = customersList.find(c => c.customerId === selectedCustomerId) || customersList[0];
+            selectCustomerForInspection(currentSelected.customerId);
+          } else {
+            clearInspectionDossier();
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching customers:', err);
+      }
+    }
+
+    // Render Table
+    function renderTable(list) {
+      const tbody = document.getElementById('customers-tbody');
+      const countTag = document.getElementById('record-count-tag');
+      countTag.textContent = `${list.length} ${list.length === 1 ? 'record' : 'records'}`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 36px;">
+              No registrations found in records.json.<br>
+              <span style="font-size: 12px;">Use the quick-add buttons above to add 5 records live in front of ma'am!</span>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = list.map(c => {
+        const isSelected = c.customerId === selectedCustomerId ? 'selected' : '';
+        const statusClass = `status-${(c.status || 'confirmed').toLowerCase()}`;
+        const uCount = c.updateCount || 0;
+        const uBadgeText = uCount === 0 ? '0 updates' : `${uCount} ${uCount === 1 ? 'update' : 'updates'}`;
+
+        return `
+          <tr class="${isSelected}" onclick="selectCustomerForInspection('${c.customerId}')" style="cursor: pointer;">
+            <td><span class="cust-id-badge">${c.customerId}</span></td>
+            <td><strong>${escapeHtml(c.name)}</strong></td>
+            <td>${escapeHtml(c.phone)}</td>
+            <td>${c.date} <span style="color: var(--text-muted); font-size: 11px;">(${c.day})</span></td>
+            <td>
+              <span>${c.tables} tables &bull; ${c.chairs} chairs</span><br>
+              <span style="font-size: 11.5px; color: var(--text-muted); text-transform: capitalize;">${c.tableType} (${c.hallDimension})</span>
+            </td>
+            <td><span class="status-badge ${statusClass}">${c.status || 'Confirmed'}</span></td>
+            <td>
+              <span class="update-counter-badge" title="Updated count">
+                🔄 ${uBadgeText}
+              </span>
+            </td>
+            <td onclick="event.stopPropagation()">
+              <div class="action-buttons">
+                <button class="icon-btn" title="Inspect Floor Plan" onclick="selectCustomerForInspection('${c.customerId}')">👁️</button>
+                <button class="icon-btn icon-btn-update" title="Update Details" onclick="openUpdateModal('${c.customerId}')">✏️</button>
+                <button class="icon-btn icon-btn-alter" title="Alter Status & Services (Exp 3)" onclick="openAlterModal('${c.customerId}')">🔧</button>
+                <button class="icon-btn icon-btn-delete" title="Delete Record" onclick="openDeleteModal('${c.customerId}')">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Update Summary Metrics
+    function updateMetrics(list) {
+      document.getElementById('stat-total').textContent = list.length;
+      document.getElementById('stat-confirmed').textContent = list.filter(c => c.status === 'Confirmed').length;
+      document.getElementById('stat-altered').textContent = list.filter(c => c.status === 'Altered').length;
+
+      const totalTables = list.reduce((sum, c) => sum + (parseInt(c.tables, 10) || 0), 0);
+      const totalChairs = list.reduce((sum, c) => sum + (parseInt(c.chairs, 10) || 0), 0);
+      const totalUpdates = list.reduce((sum, c) => sum + (parseInt(c.updateCount, 10) || 0), 0);
+
+      document.getElementById('stat-tables').textContent = totalTables;
+      document.getElementById('stat-chairs').textContent = totalChairs;
+      document.getElementById('stat-react-updates').textContent = totalUpdates;
+    }
+
+    // Select Customer for Inspection (Exp 1 floor plan + Exp 3 details)
+    function selectCustomerForInspection(custId) {
+      selectedCustomerId = custId;
+      const customer = customersList.find(c => c.customerId === custId);
+      if (!customer) return;
+
+      document.getElementById('preview-tag').textContent = customer.customerId;
+      document.getElementById('preview-hall-dim').textContent = `Dimension: ${customer.hallDimension || '30m × 25m'}`;
+      document.getElementById('preview-layout-style').textContent = `Style: ${customer.layoutStyle || 'Standard'}`;
+
+      document.getElementById('dos-id').textContent = customer.customerId;
+      document.getElementById('dos-name').textContent = customer.name;
+      document.getElementById('dos-phone').textContent = customer.phone;
+      document.getElementById('dos-date').textContent = `${customer.date} (${customer.day})`;
+      document.getElementById('dos-table-type').textContent = `${customer.tableType || 'Round'} (${customer.tables} tables, ${customer.chairs} chairs)`;
+      document.getElementById('dos-update-count').textContent = customer.updateCount || 0;
+
+      const services = Array.isArray(customer.services) && customer.services.length > 0 ? customer.services.join(', ') : 'None selected';
+      document.getElementById('dos-services').textContent = services;
+      document.getElementById('dos-notes').textContent = customer.alterationNotes || 'None';
+
+      // Custom fields (Exp 3 Alterations)
+      const cfContainer = document.getElementById('dos-custom-fields');
+      if (customer.customFields && Object.keys(customer.customFields).length > 0) {
+        const cfHtml = Object.entries(customer.customFields)
+          .map(([k, v]) => `<div style="font-size: 12px; margin-top: 2px;"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</div>`)
+          .join('');
+        cfContainer.innerHTML = cfHtml;
+      } else {
+        cfContainer.textContent = 'None';
+      }
+
+      // Altered timestamp
+      const alteredAtEl = document.getElementById('dos-altered-at');
+      if (customer.alteredAt) {
+        alteredAtEl.textContent = new Date(customer.alteredAt).toLocaleString();
+        alteredAtEl.style.color = 'var(--warning-text)';
+      } else {
+        alteredAtEl.textContent = 'Not Altered';
+        alteredAtEl.style.color = 'var(--text-muted)';
+      }
+
+      renderFloorPlanGrid('floor-grid', customer.tables, customer.tableType, customer.chairs, 'sidebar-preview-info');
+
+      // Highlight selected row in table
+      const rows = document.querySelectorAll('#customers-tbody tr');
+      rows.forEach(r => r.classList.remove('selected'));
+      const activeRow = Array.from(rows).find(r => r.innerText.includes(custId));
+      if (activeRow) activeRow.classList.add('selected');
+    }
+
+    function clearInspectionDossier() {
+      selectedCustomerId = null;
+      document.getElementById('preview-tag').textContent = 'No records';
+      document.getElementById('dos-id').textContent = '—';
+      document.getElementById('dos-name').textContent = '—';
+      document.getElementById('dos-phone').textContent = '—';
+      document.getElementById('dos-date').textContent = '—';
+      document.getElementById('dos-table-type').textContent = '—';
+      document.getElementById('dos-update-count').textContent = '0';
+      document.getElementById('dos-services').textContent = 'None';
+      document.getElementById('dos-custom-fields').textContent = 'None';
+      document.getElementById('dos-notes').textContent = 'None';
+      document.getElementById('dos-altered-at').textContent = 'Not Altered';
+      document.getElementById('floor-grid').innerHTML = '';
+      const sideInfo = document.getElementById('sidebar-preview-info');
+      if (sideInfo) sideInfo.innerHTML = '<span>No active seating configuration</span>';
+    }
+
+    // Dynamic Dining Hall Floor Plan Grid Generator
+    function renderFloorPlanGrid(gridElementId, numTables, shape, totalChairs, infoElementId) {
+      const grid = document.getElementById(gridElementId);
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const count = Math.max(1, parseInt(numTables, 10) || 1);
+      const chairs = Math.max(1, parseInt(totalChairs, 10) || 1);
+      const tableShape = (shape || 'round').toLowerCase();
+
+      // Update live stats indicator
+      if (infoElementId) {
+        const infoEl = document.getElementById(infoElementId);
+        if (infoEl) {
+          const avgSeats = (chairs / count).toFixed(1);
+          infoEl.innerHTML = `
+            <span><strong>${count}</strong> Tables &bull; <strong>${chairs}</strong> Total Chairs (${avgSeats} seats/table) &bull; <span class="preview-stats-highlight">${tableShape.toUpperCase()}</span></span>
+          `;
+        }
+      }
+
+      // Distribute chairs evenly across all tables
+      const baseChairs = Math.floor(chairs / count);
+      const remChairs = chairs % count;
+
+      for (let i = 0; i < count; i++) {
+        const chairCountForTable = baseChairs + (i < remChairs ? 1 : 0);
+
+        const spot = document.createElement('div');
+        spot.className = 'table-spot';
+
+        // Dedicated wrapper: centers table & chairs together without label interference
+        const wrapper = document.createElement('div');
+        wrapper.className = 'table-wrapper';
+
+        const table = document.createElement('div');
+        table.className = `table-entity ${tableShape}`;
+        table.textContent = `T${i + 1}`;
+
+        wrapper.appendChild(table);
+        renderTableChairs(wrapper, tableShape, chairCountForTable);
+
+        const label = document.createElement('span');
+        label.className = 'table-spot-label';
+        label.textContent = `${chairCountForTable} ${chairCountForTable === 1 ? 'seat' : 'seats'}`;
+
+        spot.appendChild(wrapper);
+        spot.appendChild(label);
+        grid.appendChild(spot);
+      }
+    }
+
+    function renderTableChairs(wrapper, shape, chairCount) {
+      if (chairCount <= 0) return;
+
+      const points = computeChairCoordinates(shape, chairCount);
+
+      points.forEach((pt, index) => {
+        const chair = document.createElement('div');
+        chair.className = 'chair-dot';
+        chair.title = `Seat ${index + 1} of ${chairCount}`;
+        chair.style.left = `calc(50% + ${pt.x}px - 6px)`;
+        chair.style.top = `calc(50% + ${pt.y}px - 6px)`;
+        wrapper.appendChild(chair);
+      });
+    }
+
+    function computeChairCoordinates(shape, n) {
+      if (n <= 0) return [];
+
+      if (shape === 'rectangle') {
+        // Rectangle dimensions: width 68px, height 42px (half-dims: w=34px, h=21px)
+        // Chair dot diameter: 12px (radius 6px)
+        // Vertical clearance: y = +/-29px gives clean 2px gap above/below table edge
+        // Horizontal clearance: x = +/-43px gives clean 3px gap left/right
+        if (n === 1) {
+          return [{ x: 0, y: -29 }];
+        }
+        if (n === 2) {
+          return [{ x: 0, y: -29 }, { x: 0, y: 29 }];
+        }
+        if (n === 3) {
+          return [{ x: 0, y: -29 }, { x: -20, y: 29 }, { x: 20, y: 29 }];
+        }
+        if (n === 4) {
+          return [{ x: -18, y: -29 }, { x: 18, y: -29 }, { x: -18, y: 29 }, { x: 18, y: 29 }];
+        }
+        if (n === 5) {
+          return [{ x: -18, y: -29 }, { x: 18, y: -29 }, { x: 43, y: 0 }, { x: 18, y: 29 }, { x: -18, y: 29 }];
+        }
+        if (n === 6) {
+          return [
+            { x: -18, y: -29 }, { x: 18, y: -29 },
+            { x: 43, y: 0 },
+            { x: 18, y: 29 }, { x: -18, y: 29 },
+            { x: -43, y: 0 }
+          ];
+        }
+        if (n === 8) {
+          return [
+            { x: -22, y: -29 }, { x: 0, y: -29 }, { x: 22, y: -29 },
+            { x: 43, y: 0 },
+            { x: 22, y: 29 }, { x: 0, y: 29 }, { x: -22, y: 29 },
+            { x: -43, y: 0 }
+          ];
+        }
+        const coords = [];
+        for (let i = 0; i < n; i++) {
+          const angle = (i / n) * 2 * Math.PI - (Math.PI / 2);
+          coords.push({
+            x: Math.round(Math.cos(angle) * 44),
+            y: Math.round(Math.sin(angle) * 29)
+          });
+        }
+        return coords;
+      }
+
+      if (shape === 'square') {
+        // Square dimensions: 48px x 48px (half-dims: 24px x 24px)
+        // Clearance: +/-33px gives 3px gap outside table perimeter
+        if (n === 1) {
+          return [{ x: 0, y: -33 }];
+        }
+        if (n === 2) {
+          return [{ x: 0, y: -33 }, { x: 0, y: 33 }];
+        }
+        if (n === 3) {
+          return [{ x: 0, y: -33 }, { x: -22, y: 33 }, { x: 22, y: 33 }];
+        }
+        if (n === 4) {
+          return [{ x: 0, y: -33 }, { x: 33, y: 0 }, { x: 0, y: 33 }, { x: -33, y: 0 }];
+        }
+        const coords = [];
+        for (let i = 0; i < n; i++) {
+          const angle = (i / n) * 2 * Math.PI - (Math.PI / 2);
+          coords.push({
+            x: Math.round(Math.cos(angle) * 34),
+            y: Math.round(Math.sin(angle) * 34)
+          });
+        }
+        return coords;
+      }
+
+      // Round table: 52px diameter (radius: 26px)
+      // Clearance: R = 35px gives 3px gap around circular perimeter
+      const coords = [];
+      for (let i = 0; i < n; i++) {
+        const angle = (i / n) * 2 * Math.PI - (Math.PI / 2);
+        coords.push({
+          x: Math.round(Math.cos(angle) * 35),
+          y: Math.round(Math.sin(angle) * 35)
+        });
+      }
+      return coords;
+    }
+
+    // Modal helpers
+    function openModal(id) {
+      document.getElementById(id).classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    // Open Create Modal
+    function openCreateModal() {
+      let max = 0;
+      customersList.forEach(c => {
+        const m = String(c.customerId).match(/^CUST(\d+)$/i);
+        if (m) {
+          const num = parseInt(m[1], 10);
+          if (num > max) max = num;
+        }
+      });
+      const nextId = 'CUST' + String(max + 1).padStart(3, '0');
+      document.getElementById('create-cust-id').value = `Auto: ${nextId}`;
+
+      document.getElementById('form-create').reset();
+      document.getElementById('create-date').value = getFutureDate(3);
+      updateCreateFloorPreview();
+      openModal('modal-create');
+    }
+
+    // Handle Create Submit (POST /api/customers)
+    async function handleCreateSubmit(e) {
+      e.preventDefault();
+
+      const nameInput = document.getElementById('create-name');
+      if (/\d/.test(nameInput.value)) {
+        alert('Validation Error: Username must NOT contain numbers.');
+        return;
+      }
+
+      const payload = {
+        name: nameInput.value.trim(),
+        phone: document.getElementById('create-phone').value.trim(),
+        date: document.getElementById('create-date').value,
+        day: document.getElementById('create-day').value,
+        hallWidth: parseFloat(document.getElementById('create-width').value),
+        hallLength: parseFloat(document.getElementById('create-length').value),
+        tables: parseInt(document.getElementById('create-tables').value, 10),
+        chairs: parseInt(document.getElementById('create-chairs').value, 10),
+        tableType: document.getElementById('create-table-type').value,
+        layoutStyle: document.getElementById('create-layout-style').value
+      };
+
+      try {
+        const res = await fetch('/api/customers', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          closeModal('modal-create');
+          await fetchCustomers();
+          selectCustomerForInspection(data.customer.customerId);
+        } else {
+          alert('Error: ' + (data.error || 'Failed to create record.'));
+        }
+      } catch (err) {
+        alert('Network error creating record: ' + err.message);
+      }
+    }
+
+    // Open Update Modal
+    function openUpdateModal(custId) {
+      const customer = customersList.find(c => c.customerId === custId);
+      if (!customer) return;
+
+      document.getElementById('update-cust-id').value = customer.customerId;
+      document.getElementById('update-name').value = customer.name;
+
+      document.getElementById('update-phone').value = customer.phone || '';
+      document.getElementById('update-date').value = customer.date || '';
+      document.getElementById('update-day').value = customer.day || 'Wednesday';
+      document.getElementById('update-width').value = customer.hallWidth || 30;
+      document.getElementById('update-length').value = customer.hallLength || 25;
+      document.getElementById('update-tables').value = customer.tables || 4;
+      document.getElementById('update-chairs').value = customer.chairs || 16;
+      document.getElementById('update-table-type').value = customer.tableType || 'round';
+      document.getElementById('update-layout-style').value = customer.layoutStyle || 'standard';
+
+      updateUpdateFloorPreview();
+      openModal('modal-update');
+    }
+
+    // Handle Update Submit (PUT /api/customers/:id)
+    async function handleUpdateSubmit(e) {
+      e.preventDefault();
+
+      const custId = document.getElementById('update-cust-id').value;
+      const customer = customersList.find(c => c.customerId === custId);
+      if (!customer) return;
+
+      const payload = {
+        phone: document.getElementById('update-phone').value.trim(),
+        date: document.getElementById('update-date').value,
+        day: document.getElementById('update-day').value,
+        hallWidth: parseFloat(document.getElementById('update-width').value),
+        hallLength: parseFloat(document.getElementById('update-length').value),
+        tables: parseInt(document.getElementById('update-tables').value, 10),
+        chairs: parseInt(document.getElementById('update-chairs').value, 10),
+        tableType: document.getElementById('update-table-type').value,
+        layoutStyle: document.getElementById('update-layout-style').value
+      };
+
+      try {
+        const res = await fetch(`/api/customers/${custId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          closeModal('modal-update');
+
+          // Trigger React Update component
+          if (window.__triggerReactUpdate) {
+            window.__triggerReactUpdate(data.customer);
+          }
+
+          await fetchCustomers();
+          selectCustomerForInspection(data.customer.customerId);
+        } else {
+          alert('Error: ' + (data.error || 'Failed to update record.'));
+        }
+      } catch (err) {
+        alert('Network error updating record: ' + err.message);
+      }
+    }
+
+    // ==========================================================================
+    // ALTER REGISTRATION (PATCH /api/customers/:id/alter) - EXACT EXP 3 BEHAVIOR
+    // ==========================================================================
+
+    // Exp 3 Custom Field Row Generator
+    function addCustomFieldRow(key = '', value = '') {
+      const container = document.getElementById('alter-custom-fields-container');
+      const row = document.createElement('div');
+      row.className = 'custom-field-row';
+      row.style.display = 'flex';
+      row.style.gap = '10px';
+      row.style.alignItems = 'center';
+      
+      row.innerHTML = `
+        <input type="text" placeholder="Field Name" class="form-input custom-field-key" value="${escapeHtml(key)}" style="flex: 1;" />
+        <input type="text" placeholder="Field Value" class="form-input custom-field-value" value="${escapeHtml(value)}" style="flex: 2;" />
+        <button type="button" class="btn btn-outline-danger" onclick="this.parentElement.remove()" style="padding: 6px 12px; font-size: 12px; height: 38px;">Delete</button>
+      `;
+      container.appendChild(row);
+    }
+
+    // Open Alter Modal (Exp 3)
+    function openAlterModal(id) {
+      const c = customersList.find(item => item.customerId === id);
+      if (!c) return;
+
+      const errBox = document.getElementById('alter-error');
+      if (errBox) {
+        errBox.style.display = 'none';
+        errBox.textContent = '';
+      }
+
+      document.getElementById('alter-target-id').value = c.customerId;
+      document.getElementById('alter-display-id').value = `${c.customerId} - ${c.name}`;
+      document.getElementById('alter-status').value = c.status || 'Confirmed';
+      document.getElementById('alter-notes').value = c.alterationNotes || '';
+
+      const serviceCheckboxes = document.querySelectorAll('input[name="alter-services"]');
+      const activeServices = Array.isArray(c.services) ? c.services : [];
+      serviceCheckboxes.forEach(cb => {
+        cb.checked = activeServices.includes(cb.value);
+      });
+
+      // Populate Custom Fields as in Exp 3
+      const container = document.getElementById('alter-custom-fields-container');
+      container.innerHTML = '';
+      if (c.customFields && typeof c.customFields === 'object') {
+        for (const [k, v] of Object.entries(c.customFields)) {
+          addCustomFieldRow(k, v);
+        }
+      }
+
+      openModal('modal-alter');
+    }
+
+    // Handle Alter Submit (PATCH /api/customers/:id/alter)
+    async function handleAlterSubmit(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('alter-error');
+      if (errBox) errBox.style.display = 'none';
+
+      const customerId = document.getElementById('alter-target-id').value;
+      const selectedServices = Array.from(document.querySelectorAll('input[name="alter-services"]:checked')).map(cb => cb.value);
+
+      // Collect custom fields as in Exp 3
+      const customFields = {};
+      document.querySelectorAll('#alter-custom-fields-container .custom-field-row').forEach(row => {
+        const key = row.querySelector('.custom-field-key').value.trim();
+        const value = row.querySelector('.custom-field-value').value.trim();
+        if (key) {
+          customFields[key] = value;
+        }
+      });
+
+      const payload = {
+        status: document.getElementById('alter-status').value,
+        services: selectedServices,
+        alterationNotes: document.getElementById('alter-notes').value.trim(),
+        customFields: customFields
+      };
+
+      try {
+        const res = await fetch(`/api/customers/${encodeURIComponent(customerId)}/alter`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          if (errBox) {
+            errBox.style.display = 'block';
+            errBox.textContent = data.error || 'Failed to alter registration.';
+          } else {
+            alert('Error: ' + (data.error || 'Failed to alter registration.'));
+          }
+          return;
+        }
+
+        closeModal('modal-alter');
+
+        // Trigger React Update component
+        if (window.__triggerReactUpdate) {
+          window.__triggerReactUpdate(data.customer);
+        }
+
+        await fetchCustomers();
+        selectCustomerForInspection(customerId);
+      } catch (err) {
+        if (errBox) {
+          errBox.style.display = 'block';
+          errBox.textContent = 'Server failure during PATCH alteration: ' + err.message;
+        } else {
+          alert('Server failure during PATCH alteration: ' + err.message);
+        }
+      }
+    }
+
+    // Open Delete Modal
+    function openDeleteModal(custId) {
+      const customer = customersList.find(c => c.customerId === custId);
+      if (!customer) return;
+
+      deletingCustomerId = custId;
+      document.getElementById('delete-target-id').textContent = customer.customerId;
+      document.getElementById('delete-target-name').textContent = customer.name;
+      openModal('modal-delete');
+    }
+
+    // Confirm Delete (DELETE /api/customers/:id)
+    async function confirmDelete() {
+      if (!deletingCustomerId) return;
+
+      try {
+        const res = await fetch(`/api/customers/${deletingCustomerId}`, {
+          method: 'DELETE'
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          closeModal('modal-delete');
+          deletingCustomerId = null;
+          await fetchCustomers();
+        } else {
+          alert('Error: ' + (data.error || 'Failed to delete record.'));
+        }
+      } catch (err) {
+        alert('Network error deleting record: ' + err.message);
+      }
+    }
+
+    // Reset Database to Empty JSON []
+    async function handleResetDatabase() {
+      const confirmed = confirm('Are you sure you want to reset records.json and altered-data.json to empty arrays []?\n\nThis will clear all records so you can demonstrate adding 5 records live.');
+      if (!confirmed) return;
+
+      try {
+        const res = await fetch('/api/reset', { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          if (window.__resetReactState) {
+            window.__resetReactState();
+          }
+          await fetchCustomers();
+          alert('Database reset successful! records.json and altered-data.json are now empty []. Ready for live demonstration.');
+        }
+      } catch (err) {
+        alert('Error resetting database: ' + err.message);
+      }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+
+</html>

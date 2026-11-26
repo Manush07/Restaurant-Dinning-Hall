@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Customer Registration &bull; Dining Management System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="container">
+    <!-- Academic Header & Navigation -->
+    <header class="academic-header">
+      <div>
+        <p class="institution-meta">Backend Programming (23CSEDE11) &bull; 5th Semester &bull; USN: 24BTRCN097</p>
+        <h1>Experiment 4: Customer Registration &amp; Dining Hall Planner</h1>
+        <div class="header-tags">
+          <span class="tag">Exp 1: Floor Plan</span>
+          <span class="tag">Exp 2: Booking Engine</span>
+          <span class="tag">Exp 3: Express CRUD &amp; Alteration</span>
+          <span class="tag tag-react">Exp 4: React State &amp; Props</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <nav class="nav-tabs">
+          <a href="index.html" class="nav-tab">📋 Directory &amp; Dashboard</a>
+          <a href="register.html" class="nav-tab active">➕ New Customer Registration</a>
+        </nav>
+        <button class="btn btn-outline-danger" id="btn-reset-db" title="Empties records.json and altered-data.json before evaluation">
+          🔄 Reset Database (Empty JSON)
+        </button>
+      </div>
+    </header>
+
+    <!-- System Notification Banner -->
+    <div id="system-alert" class="alert-banner" style="display: none; margin-bottom: 20px;"></div>
+
+    <!-- ======================================================================
+         REGISTRATION WORKSPACE: FORM + EXP 1 REAL-TIME FLOOR PLAN
+         ====================================================================== -->
+    <div class="workspace-layout">
+      <!-- Left Column: Registration Form -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Customer Information &amp; Reservation Details</h2>
+          <span class="tag tag-react" id="predicted-cust-id-badge">Auto ID: CUST001</span>
+        </div>
+
+        <form id="form-register" onsubmit="handleRegistrationSubmit(event)" style="padding: 24px;">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Customer ID (Auto-Generated)</label>
+              <input type="text" id="reg-cust-id" class="form-input" disabled value="Auto: CUST001" />
+              <span class="immutable-hint">ℹ️ Sequential serial ID (e.g., CUST001, CUST002)</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Customer Name (Username) <span class="req">*</span></label>
+              <input type="text" id="reg-name" class="form-input" placeholder="e.g. Rahul Sharma" required
+                oninput="validateUsernameNoNumbers(this, 'reg-name-error')" />
+              <span class="error-text" id="reg-name-error">
+                ⚠️ Rule: Username must NOT contain numbers. Only alphabetic characters and spaces allowed.
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Phone Number (10 digits) <span class="req">*</span></label>
+              <input type="tel" id="reg-phone" class="form-input" placeholder="e.g. 9876543210" pattern="[0-9]{10}" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Event Date <span class="req">*</span></label>
+              <input type="date" id="reg-date" class="form-input" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Day of Week <span class="req">*</span></label>
+              <select id="reg-day" class="form-select" required>
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday" selected>Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+                <option value="Sunday">Sunday</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Hall Dimensions (Width × Length in meters)</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="number" id="reg-width" class="form-input" value="30" min="5" max="50" placeholder="Width (m)" oninput="updateLiveFloorPreview()" />
+                <input type="number" id="reg-length" class="form-input" value="25" min="5" max="50" placeholder="Length (m)" oninput="updateLiveFloorPreview()" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Tables Count <span class="req">*</span></label>
+              <input type="number" id="reg-tables" class="form-input" value="4" min="1" max="50" required
+                oninput="updateLiveFloorPreview()" onchange="updateLiveFloorPreview()" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Chairs Count <span class="req">*</span></label>
+              <input type="number" id="reg-chairs" class="form-input" value="16" min="1" max="500" required
+                oninput="updateLiveFloorPreview()" onchange="updateLiveFloorPreview()" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Table Shape (Exp 1)</label>
+              <select id="reg-table-type" class="form-select"
+                oninput="updateLiveFloorPreview()" onchange="updateLiveFloorPreview()">
+                <option value="round" selected>Round Table</option>
+                <option value="square">Square Table</option>
+                <option value="rectangle">Rectangle Table</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Layout Arrangement</label>
+              <select id="reg-layout-style" class="form-select">
+                <option value="standard" selected>Standard Layout</option>
+                <option value="spacious">Spacious Layout</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Add-on Amenities &amp; Facilities (Exp 3)</label>
+              <div class="services-checkbox-grid">
+                <label class="checkbox-pill">
+                  <input type="checkbox" name="reg-services" value="Catering Service" />
+                  <span>Catering Service</span>
+                </label>
+                <label class="checkbox-pill">
+                  <input type="checkbox" name="reg-services" value="Audio / Visual Equipment" />
+                  <span>Audio / Visual Equipment</span>
+                </label>
+                <label class="checkbox-pill">
+                  <input type="checkbox" name="reg-services" value="Stage &amp; Lighting Setup" />
+                  <span>Stage &amp; Lighting Setup</span>
+                </label>
+                <label class="checkbox-pill">
+                  <input type="checkbox" name="reg-services" value="Floral Decoration" />
+                  <span>Floral Decoration</span>
+                </label>
+                <label class="checkbox-pill">
+                  <input type="checkbox" name="reg-services" value="Acoustic Dampening" />
+                  <span>Acoustic Dampening</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-light);">
+            <button type="button" class="btn btn-secondary" onclick="resetRegistrationForm()">
+              Clear Form
+            </button>
+            <button type="submit" class="btn btn-primary" id="btn-submit-reg">
+              ➕ Create Customer Registration
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Column: Exp 1 Interactive Floor Plan Preview -->
+      <aside class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Dining Hall Floor Plan Preview (Exp 1)</h2>
+          <span class="tag" id="reg-area-tag">Area: 750 m²</span>
+        </div>
+        <div class="floor-preview-box">
+          <div class="floor-meta-row">
+            <span id="reg-dim-text">Dimension: 30m × 25m</span>
+            <span id="reg-layout-text">Style: Standard</span>
+          </div>
+
+          <!-- Dynamic Live Seating Indicator -->
+          <div class="preview-stats-bar" id="reg-seating-info">
+            <span>4 Tables &bull; 16 Total Chairs (4.0 seats/table) &bull; ROUND</span>
+          </div>
+
+          <div class="hall-boundary" style="height: 380px;">
+            <div class="hall-grid" id="reg-floor-grid">
+              <!-- Chairs and tables render dynamically on every keystroke -->
+            </div>
+          </div>
+        </div>
+
+        <div class="dossier-card" style="border-top: 1px solid var(--border-light);">
+          <div style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">
+            <p><strong>💡 Live Evaluation Tip:</strong></p>
+            <ul style="padding-left: 18px; margin-top: 4px;">
+              <li>Change the <strong>Chairs Count</strong> to see chairs instantly appear around the tables.</li>
+              <li>State initializes at <strong>0</strong>. Creating a record does not show any update message.</li>
+              <li>Switch back to <strong>Directory &amp; Dashboard</strong> to demonstrate the React update counter message.</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    function getFutureDate(daysAhead) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysAhead);
+      return d.toISOString().split('T')[0];
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      refreshNextCustomerId();
+
+      document.getElementById('reg-date').min = new Date().toISOString().split('T')[0];
+      document.getElementById('reg-date').value = getFutureDate(3);
+
+      ['input', 'change', 'keyup'].forEach(evt => {
+        document.getElementById('reg-tables').addEventListener(evt, updateLiveFloorPreview);
+        document.getElementById('reg-chairs').addEventListener(evt, updateLiveFloorPreview);
+        document.getElementById('reg-table-type').addEventListener(evt, updateLiveFloorPreview);
+        document.getElementById('reg-width').addEventListener(evt, updateLiveFloorPreview);
+        document.getElementById('reg-length').addEventListener(evt, updateLiveFloorPreview);
+      });
+
+      document.getElementById('btn-reset-db').addEventListener('click', handleResetDatabase);
+
+      updateLiveFloorPreview();
+    });
+
+    async function refreshNextCustomerId() {
+      try {
+        const res = await fetch('/api/customers');
+        const data = await res.json();
+        const records = data.customers || [];
+        let max = 0;
+        records.forEach(r => {
+          const m = String(r.customerId).match(/^CUST(\d+)$/i);
+          if (m) {
+            const num = parseInt(m[1], 10);
+            if (num > max) max = num;
+          }
+        });
+        const nextId = 'CUST' + String(max + 1).padStart(3, '0');
+        document.getElementById('reg-cust-id').value = `Auto: ${nextId}`;
+        document.getElementById('predicted-cust-id-badge').textContent = `Auto ID: ${nextId}`;
+      } catch (err) {
+        console.error('Error calculating customer ID:', err);
+      }
+    }
+
+    function validateUsernameNoNumbers(input, errorElementId) {
+      const errorEl = document.getElementById(errorElementId);
+      const val = input.value;
+      if (/\d/.test(val)) {
+        errorEl.classList.add('active');
+        input.setCustomValidity('Username cannot contain numbers.');
+      } else {
+        errorEl.classList.remove('active');
+        input.setCustomValidity('');
+      }
+    }
+
+    function updateLiveFloorPreview() {
+      const width = parseFloat(document.getElementById('reg-width').value) || 30;
+      const length = parseFloat(document.getElementById('reg-length').value) || 25;
+      const tables = document.getElementById('reg-tables').value;
+      const chairs = document.getElementById('reg-chairs').value;
+      const shape = document.getElementById('reg-table-type').value;
+
+      document.getElementById('reg-dim-text').textContent = `Dimension: ${width}m × ${length}m`;
+      document.getElementById('reg-area-tag').textContent = `Area: ${width * length} m²`;
+
+      renderFloorPlanGrid('reg-floor-grid', tables, shape, chairs, 'reg-seating-info');
+    }
+
+    function renderFloorPlanGrid(gridElementId, numTables, shape, totalChairs, infoElementId) {
+      const grid = document.getElementById(gridElementId);
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const count = Math.max(1, parseInt(numTables, 10) || 1);
+      const chairs = Math.max(1, parseInt(totalChairs, 10) || 1);
+      const tableShape = (shape || 'round').toLowerCase();
+
+      if (infoElementId) {
+        const infoEl = document.getElementById(infoElementId);
+        if (infoEl) {
+          const avgSeats = (chairs / count).toFixed(1);
+          infoEl.innerHTML = `
+            <span><strong>${count}</strong> Tables &bull; <strong>${chairs}</strong> Total Chairs (${avgSeats} seats/table) &bull; <span class="preview-stats-highlight">${tableShape.toUpperCase()}</span></span>
+          `;
+        }
+      }
+
+      const baseChairs = Math.floor(chairs / count);
+      const remChairs = chairs % count;
+
+      for (let i = 0; i < count; i++) {
+        const chairCountForTable = baseChairs + (i < remChairs ? 1 : 0);
+
+        const spot = document.createElement('div');
+        spot.className = 'table-spot';
+
+        // Dedicated wrapper: centers table & chairs together without label interference
+        const wrapper = document.createElement('div');
+        wrapper.className = 'table-wrapper';
+
+        const table = document.createElement('div');
+        table.className = `table-entity ${tableShape}`;
+        table.textContent = `T${i + 1}`;
+
+        wrapper.appendChild(table);
+        renderTableChairs(wrapper, tableShape, chairCountForTable);
+
+        const label = document.createElement('span');
+        label.className = 'table-spot-label';
+        label.textContent = `${chairCountForTable} ${chairCountForTable === 1 ? 'seat' : 'seats'}`;
+
+        spot.appendChild(wrapper);
+        spot.appendChild(label);
+        grid.appendChild(spot);
+      }
+    }
+
+    function renderTableChairs(wrapper, shape, chairCount) {
+      if (chairCount <= 0) return;
+
+      const points = computeChairCoordinates(shape, chairCount);
+
+      points.forEach((pt, index) => {
+        const chair = document.createElement('div');
+        chair.className = 'chair-dot';
+        chair.title = `Seat ${index + 1} of ${chairCount}`;
+        chair.style.left = `calc(50% + ${pt.x}px - 6px)`;
+        chair.style.top = `calc(50% + ${pt.y}px - 6px)`;
+        wrapper.appendChild(chair);
+      });
+    }
+
+    function computeChairCoordinates(shape, n) {
+      if (n <= 0) return [];
+
+      if (shape === 'rectangle') {
+        // Rectangle dimensions: width 68px, height 42px (half-dims: w=34px, h=21px)
+        // Chair dot diameter: 12px (radius 6px)
+        // Vertical clearance: y = +/-29px gives clean 2px gap above/below table edge
+        // Horizontal clearance: x = +/-43px gives clean 3px gap left/right
+        if (n === 1) {
+          return [{ x: 0, y: -29 }];
+        }
+        if (n === 2) {
+          return [{ x: 0, y: -29 }, { x: 0, y: 29 }];
+        }
+        if (n === 3) {
+          return [{ x: 0, y: -29 }, { x: -20, y: 29 }, { x: 20, y: 29 }];
+        }
+        if (n === 4) {
+          return [{ x: -18, y: -29 }, { x: 18, y: -29 }, { x: -18, y: 29 }, { x: 18, y: 29 }];
+        }
+        if (n === 5) {
+          return [{ x: -18, y: -29 }, { x: 18, y: -29 }, { x: 43, y: 0 }, { x: 18, y: 29 }, { x: -18, y: 29 }];
+        }
+        if (n === 6) {
+          return [
+            { x: -18, y: -29 }, { x: 18, y: -29 },
+            { x: 43, y: 0 },
+            { x: 18, y: 29 }, { x: -18, y: 29 },
+            { x: -43, y: 0 }
+          ];
+        }
+        if (n === 8) {
+          return [
+            { x: -22, y: -29 }, { x: 0, y: -29 }, { x: 22, y: -29 },
+            { x: 43, y: 0 },
+            { x: 22, y: 29 }, { x: 0, y: 29 }, { x: -22, y: 29 },
+            { x: -43, y: 0 }
+          ];
+        }
+        const coords = [];
+        for (let i = 0; i < n; i++) {
+          const angle = (i / n) * 2 * Math.PI - (Math.PI / 2);
+          coords.push({
+            x: Math.round(Math.cos(angle) * 44),
+            y: Math.round(Math.sin(angle) * 29)
+          });
+        }
+        return coords;
+      }
+
+      if (shape === 'square') {
+        // Square dimensions: 48px x 48px (half-dims: 24px x 24px)
+        // Clearance: +/-33px gives 3px gap outside table perimeter
+        if (n === 1) {
+          return [{ x: 0, y: -33 }];
+        }
+        if (n === 2) {
+          return [{ x: 0, y: -33 }, { x: 0, y: 33 }];
+        }
+        if (n === 3) {
+          return [{ x: 0, y: -33 }, { x: -22, y: 33 }, { x: 22, y: 33 }];
+        }
+        if (n === 4) {
+          return [{ x: 0, y: -33 }, { x: 33, y: 0 }, { x: 0, y: 33 }, { x: -33, y: 0 }];
+        }
+        const coords = [];
+        for (let i = 0; i < n; i++) {
+          const angle = (i / n) * 2 * Math.PI - (Math.PI / 2);
+          coords.push({
+            x: Math.round(Math.cos(angle) * 34),
+            y: Math.round(Math.sin(angle) * 34)
+          });
+        }
+        return coords;
+      }
+
+      // Round table: 52px diameter (radius: 26px)
+      // Clearance: R = 35px gives 3px gap around circular perimeter
+      const coords = [];
+      for (let i = 0; i < n; i++) {
+        const angle = (i / n) * 2 * Math.PI - (Math.PI / 2);
+        coords.push({
+          x: Math.round(Math.cos(angle) * 35),
+          y: Math.round(Math.sin(angle) * 35)
+        });
+      }
+      return coords;
+    }
+
+    async function handleRegistrationSubmit(e) {
+      e.preventDefault();
+
+      const nameInput = document.getElementById('reg-name');
+      if (/\d/.test(nameInput.value)) {
+        alert('Validation Error: Username must NOT contain numbers.');
+        return;
+      }
+
+      const selectedServices = Array.from(document.querySelectorAll('input[name="reg-services"]:checked')).map(cb => cb.value);
+
+      const payload = {
+        name: nameInput.value.trim(),
+        phone: document.getElementById('reg-phone').value.trim(),
+        date: document.getElementById('reg-date').value,
+        day: document.getElementById('reg-day').value,
+        hallWidth: parseFloat(document.getElementById('reg-width').value),
+        hallLength: parseFloat(document.getElementById('reg-length').value),
+        tables: parseInt(document.getElementById('reg-tables').value, 10),
+        chairs: parseInt(document.getElementById('reg-chairs').value, 10),
+        tableType: document.getElementById('reg-table-type').value,
+        layoutStyle: document.getElementById('reg-layout-style').value,
+        services: selectedServices
+      };
+
+      try {
+        const res = await fetch('/api/customers', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          showAlert(`✓ Registration ${data.customer.customerId} created successfully for ${data.customer.name}!`, 'success');
+          resetRegistrationForm();
+          await refreshNextCustomerId();
+        } else {
+          showAlert(data.error || 'Failed to create registration.', 'error');
+        }
+      } catch (err) {
+        showAlert('Network error creating registration: ' + err.message, 'error');
+      }
+    }
+
+    function resetRegistrationForm() {
+      document.getElementById('form-register').reset();
+      document.getElementById('reg-date').value = getFutureDate(3);
+      document.getElementById('reg-width').value = 30;
+      document.getElementById('reg-length').value = 25;
+      document.getElementById('reg-tables').value = 4;
+      document.getElementById('reg-chairs').value = 16;
+      document.getElementById('reg-table-type').value = 'round';
+      document.getElementById('reg-layout-style').value = 'standard';
+      updateLiveFloorPreview();
+    }
+
+    async function handleResetDatabase() {
+      const confirmed = confirm('Are you sure you want to reset records.json and altered-data.json to empty arrays []?\n\nThis will clear all records so you can demonstrate adding 5 records live.');
+      if (!confirmed) return;
+
+      try {
+        const res = await fetch('/api/reset', { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          showAlert('Database reset successful! records.json and altered-data.json are empty []. Ready for live demo.', 'info');
+          await refreshNextCustomerId();
+        }
+      } catch (err) {
+        alert('Error resetting database: ' + err.message);
+      }
+    }
+
+    function showAlert(msg, type = 'info') {
+      const alertEl = document.getElementById('system-alert');
+      alertEl.style.display = 'block';
+      alertEl.className = `alert-banner ${type === 'success' ? 'alert-success' : (type === 'error' ? 'alert-error' : '')}`;
+      alertEl.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span>${msg}</span>
+          <a href="index.html" class="btn btn-primary btn-sm" style="margin-left: 16px;">Go to Directory &amp; Updates &rarr;</a>
+        </div>
+      `;
+    }
+  </script>
+</body>
+
+</html>

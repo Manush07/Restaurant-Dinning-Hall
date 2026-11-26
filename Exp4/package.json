@@ -1,0 +1,15 @@
+{
+  "name": "exp4-dining-management-react",
+  "version": "1.0.0",
+  "description": "Experiment 4 - Unified Dining Reservation System with React State & Props Integration (Module 4)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "reset": "node -e \"const fs=require('fs'); fs.writeFileSync('records.json', '[]'); console.log('records.json reset to empty array.');\""
+  },
+  "dependencies": {
+    "express": "^4.22.3"
+  },
+  "author": "24BTRCN097",
+  "license": "ISC"
+}

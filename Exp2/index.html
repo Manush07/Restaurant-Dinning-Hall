@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dining Hall Reservation System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="planner-shell">
+    <section class="preview-panel" aria-label="Dining hall preview" style="overflow-y: auto;">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow" id="eyebrow-text">Restaurant floor plan</p>
+          <h2 id="preview-title">Standard Layout</h2>
+        </div>
+        <span class="status-pill" id="preview-pill">4 Tables • 4 Chairs/Table</span>
+      </div>
+
+      <div class="hall-floor" id="floor-standard" style="margin-bottom: 2rem;">
+        <span class="dim-badge dim-badge-width" id="dim-w">Width: 20m</span>
+        <span class="dim-badge dim-badge-length" id="dim-l">Length: 30m</span>
+        <div class="hall-grid" id="grid">
+          <!-- Dynamically generated tables & chairs -->
+        </div>
+      </div>
+
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow" id="eyebrow-text-spacious">Restaurant floor plan</p>
+          <h2 id="preview-title-spacious">Spacious Layout</h2>
+        </div>
+        <span class="status-pill" id="preview-pill-spacious">4 Tables • 4 Chairs/Table</span>
+      </div>
+
+      <div class="hall-floor" id="floor-spacious">
+        <span class="dim-badge dim-badge-width" id="dim-w-spacious">Width: 20m</span>
+        <span class="dim-badge dim-badge-length" id="dim-l-spacious">Length: 30m</span>
+        <div class="hall-grid" id="grid-spacious">
+          <!-- Dynamically generated tables & chairs -->
+        </div>
+      </div>
+    </section>
+
+    <aside class="config-panel" aria-label="Booking panel">
+      <form id="book-form" class="panel-card">
+        <div>
+          <p class="eyebrow">Reservation</p>
+          <h1>Book Event</h1>
+        </div>
+
+        <div id="msg" class="msg-banner"></div>
+
+        <div class="control-group">
+          <label for="name">Customer name</label>
+          <input id="name" name="name" type="text" placeholder="e.g. John Doe" required />
+        </div>
+
+        <div class="control-group">
+          <label for="phone">Phone number</label>
+          <input id="phone" name="phone" type="tel" placeholder="10-digit number" pattern="[0-9]{10}" required />
+        </div>
+
+        <div class="control-group">
+          <label for="date">Event date</label>
+          <input id="date" name="date" type="date" required />
+        </div>
+
+        <div class="control-group">
+          <label for="day">Day</label>
+          <select id="day" name="day" required>
+            <option value="Monday">Monday</option>
+            <option value="Tuesday">Tuesday</option>
+            <option value="Wednesday">Wednesday</option>
+            <option value="Thursday">Thursday</option>
+            <option value="Friday">Friday</option>
+            <option value="Saturday">Saturday</option>
+            <option value="Sunday">Sunday</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="hallWidth">Hall width (max 50 m)</label>
+          <input id="hallWidth" name="hallWidth" type="number" min="1" max="50" value="20" placeholder="e.g. 20"
+            required />
+        </div>
+
+        <div class="control-group">
+          <label for="hallLength">Hall length (max 50 m)</label>
+          <input id="hallLength" name="hallLength" type="number" min="1" max="50" value="30" placeholder="e.g. 30"
+            required />
+        </div>
+
+        <div class="control-group">
+          <label for="tableType">Table type (Optional)</label>
+          <select id="tableType" name="tableType">
+            <option value="auto">Auto</option>
+            <option value="round">Round</option>
+            <option value="square">Square</option>
+            <option value="round-square">Round and Square</option>
+            <option value="round-rectangle">Round and Rectangle</option>
+            <option value="rectangle">Rectangle</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="layoutStyle">Layout style</label>
+          <select id="layoutStyle" name="layoutStyle">
+            <option value="standard">Standard Layout</option>
+            <option value="spacious">Spacious Layout</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="tables">No. of tables </label>
+          <input id="tables" name="tables" type="number" min="1" value="4" required />
+        </div>
+
+        <div class="control-group">
+          <label for="chairs">Chairs per table </label>
+          <input id="chairs" name="chairs" type="number" min="1" value="4" required />
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 14px;">
+          <button type="button" id="btn-generate" style="flex: 1; background: #6b7280;">Generate Layout</button>
+          <button type="submit" id="btn-submit" style="flex: 1;">Submit</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <script>
+    function getTableConfig(numChairs, tableType = 'auto', index = 0) {
+      let type = 'table square';
+      if (tableType === 'auto') {
+        if (numChairs <= 2) type = 'table round';
+        else if (numChairs <= 4) type = 'table square';
+        else type = 'table rectangle';
+      } else if (tableType === 'round-square') {
+        type = index % 2 === 0 ? 'table round' : 'table square';
+      } else if (tableType === 'round-rectangle') {
+        type = index % 2 === 0 ? 'table round' : 'table rectangle';
+      } else {
+        type = 'table ' + tableType;
+      }
+
+      if (type === 'table round') numChairs = Math.min(numChairs, 6);
+      if (type === 'table square') numChairs = Math.min(numChairs, 4);
+      if (type === 'table rectangle') numChairs = Math.min(numChairs, 8);
+
+      let chairs = [];
+      if (numChairs === 1) chairs = ['chair-n'];
+      else if (numChairs === 2) chairs = ['chair-n', 'chair-s'];
+      else if (numChairs === 3) chairs = ['chair-n', 'chair-se', 'chair-sw'];
+      else if (numChairs === 4) chairs = ['chair-n', 'chair-e', 'chair-s', 'chair-w'];
+      else if (numChairs === 5) chairs = ['chair-n', 'chair-ne', 'chair-se', 'chair-s', 'chair-w'];
+      else if (numChairs === 6) chairs = ['chair-n', 'chair-ne', 'chair-se', 'chair-s', 'chair-sw', 'chair-nw'];
+      else if (numChairs === 7) chairs = ['chair-n', 'chair-ne', 'chair-e', 'chair-se', 'chair-s', 'chair-sw', 'chair-w'];
+      else chairs = ['chair-n', 'chair-ne', 'chair-e', 'chair-se', 'chair-s', 'chair-sw', 'chair-w', 'chair-nw'];
+
+      return { type, chairs };
+    }
+
+    function populateGrid(gridId, numTables, numChairs, tableType, isSpacious) {
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
+      if (isSpacious) {
+        grid.style.display = 'flex';
+        grid.style.flexDirection = 'column';
+        grid.style.justifyContent = 'space-between';
+        grid.style.padding = '30px';
+        grid.style.flex = '1';
+        grid.style.minHeight = '100%';
+      } else {
+        grid.style.display = 'grid';
+        grid.style.gap = '20px 16px';
+        grid.style.gridTemplateColumns = numTables <= 4 ? 'repeat(2, 1fr)' : numTables <= 9 ? 'repeat(3, 1fr)' : 'repeat(4, 1fr)';
+        grid.style.padding = '16px';
+      }
+      grid.innerHTML = '';
+
+      let cols = numTables === 1 ? 1 : (numTables <= 4 ? 2 : (numTables <= 9 ? 3 : 4));
+      let currentRowDiv = null;
+      let itemsInCurrentRow = 0;
+
+      for (let i = 0; i < numTables; i++) {
+        const configIndex = isSpacious ? (numTables - i) : i;
+        const config = getTableConfig(numChairs, tableType, configIndex);
+        const spot = document.createElement('div');
+        spot.className = 'table-spot';
+        const table = document.createElement('div');
+        table.className = config.type;
+
+        const isStrictlyRound = config.type === 'table round';
+
+        config.chairs.forEach((c, idx) => {
+          const chair = document.createElement('span');
+          if (isStrictlyRound) {
+            chair.className = 'chair';
+            const angle = (idx * (360 / config.chairs.length)) - 90; // Start at top
+            chair.style.top = '50%';
+            chair.style.left = '50%';
+            chair.style.margin = '-9px 0 0 -9px';
+            chair.style.transform = `rotate(${angle}deg) translate(70px)`;
+          } else {
+            chair.className = `chair ${c}`;
+          }
+          table.appendChild(chair);
+        });
+
+        spot.appendChild(table);
+
+        if (isSpacious) {
+          if (itemsInCurrentRow === 0) {
+            currentRowDiv = document.createElement('div');
+            currentRowDiv.style.display = 'flex';
+            currentRowDiv.style.width = '100%';
+
+            // Check if this is the last row and it's incomplete
+            const remaining = numTables - i;
+            if (remaining < cols) {
+              currentRowDiv.style.justifyContent = 'center';
+              currentRowDiv.style.gap = '60px';
+            } else {
+              currentRowDiv.style.justifyContent = cols > 1 ? 'space-between' : 'center';
+            }
+            grid.appendChild(currentRowDiv);
+          }
+          currentRowDiv.appendChild(spot);
+          itemsInCurrentRow++;
+          if (itemsInCurrentRow === cols) itemsInCurrentRow = 0;
+        } else {
+          grid.appendChild(spot);
+        }
+      }
+    }
+
+    function renderLayout(numTables, numChairs, name, date, day, reqId, hallWidth, hallLength, tableType = 'auto') {
+      const w = parseFloat(hallWidth) || 20;
+      const l = parseFloat(hallLength) || 30;
+      const floorStd = document.getElementById('floor-standard');
+      if (floorStd) {
+        floorStd.style.margin = '0 auto 2rem auto';
+        document.getElementById('dim-w').textContent = `Width: ${w}m`;
+        document.getElementById('dim-l').textContent = `Length: ${l}m`;
+      }
+
+      const floorSpacious = document.getElementById('floor-spacious');
+      if (floorSpacious) {
+        floorSpacious.style.margin = '0 auto';
+        document.getElementById('dim-w-spacious').textContent = `Width: ${w}m`;
+        document.getElementById('dim-l-spacious').textContent = `Length: ${l}m`;
+      }
+
+      populateGrid('grid', numTables, numChairs, tableType, false);
+      populateGrid('grid-spacious', numTables, numChairs, tableType, true);
+
+      if (name) {
+        const idLabel = reqId ? ` • ${reqId}` : '';
+        const eyebrowStr = `Booked for ${name}${idLabel} (${day}, ${date})`;
+        const titleStr = `${name}'s Hall Plan • ${w}m × ${l}m`;
+        const pillStr = `${numTables} Tables • ${numChairs * numTables} Total Chairs`;
+
+        document.getElementById('eyebrow-text').textContent = eyebrowStr;
+        document.getElementById('preview-title').textContent = titleStr + ' (Standard)';
+        document.getElementById('preview-pill').textContent = pillStr;
+
+        document.getElementById('eyebrow-text-spacious').textContent = eyebrowStr;
+        document.getElementById('preview-title-spacious').textContent = titleStr + ' (Spacious)';
+        document.getElementById('preview-pill-spacious').textContent = pillStr;
+      } else {
+        document.getElementById('preview-title').textContent = 'Standard Layout';
+        document.getElementById('preview-title-spacious').textContent = 'Spacious Layout';
+      }
+    }
+
+    // Connects to Node server on port 3000 even if opened via VS Code Live Server (port 5500)
+    const BASE_URL = window.location.port === '3000' ? '' : 'http://localhost:3000';
+    const form = document.getElementById('book-form');
+    const msg = document.getElementById('msg');
+
+    // Helper to apply booking to form inputs and visual floor layout
+    function applyBooking(b) {
+      if (!b) return;
+      if (b.name) document.getElementById('name').value = b.name;
+      if (b.phone) document.getElementById('phone').value = b.phone;
+      if (b.date) document.getElementById('date').value = b.date;
+      if (b.day) document.getElementById('day').value = b.day;
+      if (b.hallWidth) document.getElementById('hallWidth').value = b.hallWidth;
+      if (b.hallLength) document.getElementById('hallLength').value = b.hallLength;
+      if (b.tables) document.getElementById('tables').value = b.tables;
+      if (b.chairs) document.getElementById('chairs').value = b.chairs;
+      if (b.tableType) {
+        document.getElementById('tableType').value = b.tableType;
+      }
+      if (b.layoutStyle) {
+        document.getElementById('layoutStyle').value = b.layoutStyle;
+      }
+
+      const resolvedTableType = b.tableType || document.getElementById('tableType').value || 'auto';
+
+      if (b.layoutStyle) {
+        selectLayout(b.layoutStyle);
+      } else {
+        selectedLayout = null;
+        document.getElementById('floor-standard').classList.remove('selected');
+        document.getElementById('floor-spacious').classList.remove('selected');
+      }
+
+      const idText = b.reqId ? `[${b.reqId}] ` : '';
+      msg.className = 'msg-banner success';
+      msg.textContent = `${idText}Active Booking: ${b.name || 'Current Plan'} (${b.day || 'Day'}, ${b.date || 'Date'})`;
+      renderLayout(parseInt(b.tables) || 4, parseInt(b.chairs) || 4, b.name, b.date, b.day, b.reqId, b.hallWidth, b.hallLength, resolvedTableType);
+    }
+
+    // 1. Instant synchronous restore on page refresh / load
+    const cached = localStorage.getItem('activeBooking');
+    if (cached) {
+      try {
+        applyBooking(JSON.parse(cached));
+      } catch (_) {
+        renderLayout(4, 4);
+      }
+    } else {
+      renderLayout(4, 4);
+    }
+
+    // 2. Synchronize with server /latest booking
+    async function syncServer() {
+      try {
+        const res = await fetch(BASE_URL + '/latest');
+        const data = await res.json();
+        if (data && data.booking) {
+          localStorage.setItem('activeBooking', JSON.stringify(data.booking));
+          applyBooking(data.booking);
+        }
+      } catch (_) { }
+    }
+    syncServer();
+
+    function getFormDataAndValidate() {
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return null;
+      }
+      const payload = Object.fromEntries(new FormData(form));
+
+      const w = parseFloat(payload.hallWidth);
+      const l = parseFloat(payload.hallLength);
+      // Quick client check for 50x50m
+      if (w > 50 || l > 50) {
+        alert('Hall dimensions cannot exceed 50m × 50m.');
+        return null;
+      }
+
+      const numT = parseInt(payload.tables);
+      // Assume a minimum of 2m x 2m physical space required per table (including chairs & walkways)
+      const maxTables = Math.floor(w / 2) * Math.floor(l / 2);
+      if (numT > maxTables) {
+        alert(`Cannot fit ${numT} tables in a ${w}m × ${l}m hall. Maximum capacity is ${maxTables} tables.`);
+        return null;
+      }
+
+      const tType = payload.tableType;
+      const numC = parseInt(payload.chairs);
+      if (tType === 'auto' && numC > 8) {
+        alert('Auto tables can only have up to 8 chairs.');
+        return null;
+      }
+      if (tType === 'round' && numC > 6) {
+        alert('Round tables can only have up to 6 chairs.');
+        return null;
+      }
+      if (tType === 'square' && numC > 4) {
+        alert('Square tables can only have up to 4 chairs.');
+        return null;
+      }
+      if (tType === 'round-square' && numC > 6) {
+        alert('Round and Square tables can only have up to 6 chairs (Squares get 4 max, Rounds get 6).');
+        return null;
+      }
+      if (tType === 'rectangle' && numC > 8) {
+        alert('Rectangle tables can only have up to 8 chairs.');
+        return null;
+      }
+      if (tType === 'round-rectangle' && numC > 8) {
+        alert('Round and Rectangle tables can only have up to 8 chairs (Rounds get 6 max, Rectangles get 8).');
+        return null;
+      }
+
+      return payload;
+    }
+
+    let selectedLayout = 'standard';
+
+    function selectLayout(layout) {
+      selectedLayout = layout;
+      document.getElementById('floor-standard').classList.toggle('selected', layout === 'standard');
+      document.getElementById('floor-spacious').classList.toggle('selected', layout === 'spacious');
+      const layoutDropdown = document.getElementById('layoutStyle');
+      if (layoutDropdown && layoutDropdown.value !== layout) {
+        layoutDropdown.value = layout;
+      }
+    }
+
+    document.getElementById('floor-standard').onclick = () => selectLayout('standard');
+    document.getElementById('floor-spacious').onclick = () => selectLayout('spacious');
+
+    document.getElementById('layoutStyle').addEventListener('change', (e) => {
+      selectLayout(e.target.value);
+    });
+
+    document.getElementById('btn-generate').onclick = () => {
+      const payload = getFormDataAndValidate();
+      if (!payload) return;
+
+      msg.className = 'msg-banner';
+      msg.textContent = '';
+
+      applyBooking(payload);
+    };
+
+    // Form submission -> persists until next input is given
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+
+      if (!selectedLayout) {
+        alert('Please select a layout (Standard or Spacious).');
+        return;
+      }
+
+      const payload = getFormDataAndValidate();
+      if (!payload) return;
+
+      payload.layoutStyle = selectedLayout;
+
+      // Save locally immediately
+      localStorage.setItem('activeBooking', JSON.stringify(payload));
+      applyBooking(payload);
+
+      try {
+        const res = await fetch(BASE_URL + '/book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          alert(data.error || 'Validation failed.');
+          return;
+        }
+
+        localStorage.setItem('activeBooking', JSON.stringify(data.booking));
+        msg.className = 'msg-banner success';
+        msg.textContent = `✓ Saved to bookings.json! Request ID: ${data.booking.reqId}`;
+        applyBooking(data.booking);
+      } catch (err) {
+        alert(`Layout generated. Ensure "node server.js" is running to sync to bookings.json.`);
+      }
+    };
+
+    // Set min date to today to prevent booking past days
+    const dateInput = document.getElementById('date');
+    if (dateInput) {
+      dateInput.min = new Date().toISOString().split('T')[0];
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assignment 3: Dining Reservation Management System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="container">
+    <!-- Academic Header -->
+    <header class="academic-header" id="top-header">
+      <div class="header-title">
+        <p class="institution-meta">Backend Programming &bull; 5th Semester </p>
+        <h1>Experiment 3: Dining Reservation Management System</h1>
+      </div>
+      <div class="header-actions">
+        <!-- <button class="btn btn-primary" id="btn-open-create">New Registration</button> -->
+      </div>
+    </header>
+
+    <!-- Notification Banner -->
+    <div id="system-alert" class="alert-banner"></div>
+
+    <!-- Summary Metrics -->
+    <section class="summary-grid" aria-label="System Metrics">
+      <div class="summary-card">
+        <span class="summary-label">Total Registrations</span>
+        <span class="summary-value" id="stat-total">0</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Confirmed Bookings</span>
+        <span class="summary-value" id="stat-confirmed">0</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Altered Bookings</span>
+        <span class="summary-value" id="stat-altered">0</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Total Tables Reserved</span>
+        <span class="summary-value" id="stat-tables">0</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Total Seating Capacity</span>
+        <span class="summary-value" id="stat-chairs">0</span>
+      </div>
+    </section>
+
+    <!-- Stacked Content Flow: Directory on Top, Visualizer Below -->
+    <div class="content-flow">
+      <!-- 1. TOP: Registrations Directory Table (Full Width) -->
+      <section class="panel" id="directory-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Customer Registrations Directory</h2>
+          <span class="badge badge-id" id="table-count-badge">0 Records</span>
+        </div>
+
+        <div class="toolbar">
+          <input type="text" id="filter-input" class="search-field"
+            placeholder="Search by Customer ID (e.g. CUST001), Name, or Phone..." />
+          <button class="btn btn-secondary btn-sm" id="btn-refresh" title="Reload from server">Refresh</button>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Customer ID</th>
+                <th>Name &amp; Contact</th>
+                <th>Date &amp; Day</th>
+                <th>Hall Dimensions</th>
+                <th>Arrangement</th>
+                <th>Status</th>
+                <th>Services</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="registrations-tbody">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. BELOW: Customer Data Overview & Exp 2 Floor Visualizer (Full Width) -->
+      <section class="panel" id="inspection-panel">
+        <div class="panel-header">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+              <span class="badge badge-id" id="inspection-active-badge">Active Plan</span>
+              
+            </div>
+            <h2 class="panel-title" id="inspection-panel-title">Customer Inspection &amp; Exp 2 Floor Plan</h2>
+  
+          </div>
+          <div class="layout-tab-bar">
+            <button class="layout-tab active" id="tab-selected" onclick="setLayoutViewMode('selected')">Selected
+              Layout</button>
+            <button class="layout-tab" id="tab-both" onclick="setLayoutViewMode('both')">Compare Both</button>
+            <button class="layout-tab" id="tab-std" onclick="setLayoutViewMode('standard')">Standard Only</button>
+            <button class="layout-tab" id="tab-spacious" onclick="setLayoutViewMode('spacious')">Spacious Only</button>
+            <button class="btn btn-secondary btn-sm" onclick="scrollToDirectory()" style="margin-left: 10px;">Back to
+              Table</button>
+            <button class="btn btn-secondary btn-sm" onclick="closeInspectionPanel()" style="margin-left: 4px;">Close
+              Plan</button>
+          </div>
+        </div>
+
+        <!-- Comprehensive Customer Data Card -->
+        <div id="customer-data-card" class="customer-detail-card">
+          <div class="detail-header">
+            <div>
+              <p class="eyebrow-text" id="card-eyebrow">Customer Record</p>
+              <h3 id="card-customer-name">No Customer Selected</h3>
+            </div>
+            <span class="detail-meta-pill" id="card-status-pill">Status: --</span>
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="lbl">Customer ID</span>
+              <span class="val" id="card-cust-id">--</span>
+            </div>
+
+            <div class="detail-item">
+              <span class="lbl">Contact Phone</span>
+              <span class="val" id="card-phone">--</span>
+            </div>
+            <div class="detail-item">
+              <span class="lbl">Event Date &amp; Day</span>
+              <span class="val" id="card-date-day">--</span>
+            </div>
+            <div class="detail-item">
+              <span class="lbl">Hall Dimensions</span>
+              <span class="val" id="card-dimensions">--</span>
+            </div>
+            <div class="detail-item">
+              <span class="lbl">Floor Area</span>
+              <span class="val" id="card-area">--</span>
+            </div>
+            <div class="detail-item">
+              <span class="lbl">Tables &amp; Chairs</span>
+              <span class="val" id="card-tables-chairs">--</span>
+            </div>
+            <div class="detail-item">
+              <span class="lbl">Table Geometry</span>
+              <span class="val" id="card-table-type">--</span>
+            </div>
+            <div class="detail-item">
+              <span class="lbl">Preferred Layout</span>
+              <span class="val" id="card-layout-style">--</span>
+            </div>
+            <div class="detail-item">
+              <span class="lbl">Add-on Services</span>
+              <span class="val" id="card-services" style="font-weight: 500;">--</span>
+            </div>
+          </div>
+
+          <div class="detail-notes" id="card-notes-container">
+            <strong>Alteration / Special Notes:</strong> <span id="card-notes">None</span>
+          </div>
+        </div>
+
+        <!-- Exp 2 Floor Visualizer Arena (Side by Side or Stacked) -->
+        <div class="dual-floor-grid" id="dual-floor-grid">
+
+          <!-- Standard Layout Block (Exp 2 Replica) -->
+          <div class="floor-section" id="section-standard">
+            <div class="floor-section-header">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <div>
+                  <p class="eyebrow-text" id="std-eyebrow">Restaurant floor plan</p>
+                  <h3 class="floor-section-title" id="std-title">Standard Layout</h3>
+                </div>
+                <span class="selected-choice-badge" id="std-selected-badge" style="display: none;">Customer
+                  Choice</span>
+              </div>
+              <span class="status-pill" id="std-pill">4 Tables &bull; 4 Chairs/Table</span>
+            </div>
+
+            <div class="hall-floor" id="floor-standard">
+              <span class="dim-badge dim-badge-width" id="std-dim-w">Width: 20m</span>
+              <span class="dim-badge dim-badge-length" id="std-dim-l">Length: 30m</span>
+              <div class="hall-grid" id="grid-standard">
+                <!-- Dynamically generated tables & chairs -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Spacious Layout Block (Exp 2 Replica) -->
+          <div class="floor-section" id="section-spacious">
+            <div class="floor-section-header">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <div>
+                  <p class="eyebrow-text" id="spacious-eyebrow">Restaurant floor plan</p>
+                  <h3 class="floor-section-title" id="spacious-title">Spacious Layout</h3>
+                </div>
+                <span class="selected-choice-badge" id="spacious-selected-badge" style="display: none;">Customer
+                  Choice</span>
+              </div>
+              <span class="status-pill" id="spacious-pill">4 Tables &bull; 4 Chairs/Table</span>
+            </div>
+
+            <div class="hall-floor" id="floor-spacious">
+              <span class="dim-badge dim-badge-width" id="spacious-dim-w">Width: 20m</span>
+              <span class="dim-badge dim-badge-length" id="spacious-dim-l">Length: 30m</span>
+              <div class="hall-grid" id="grid-spacious">
+                <!-- Dynamically generated tables & chairs -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Modal: New Customer Registration (POST /api/customers) -->
+  <div class="modal-backdrop" id="modal-create">
+    <div class="modal-dialog">
+      <div class="modal-title-row">
+        <div>
+          <h3>New Customer Registration</h3>
+          <p>POST /api/customers &bull; Requires Unique Customer ID</p>
+        </div>
+        <button class="btn-close" onclick="closeModal('modal-create')">&times;</button>
+      </div>
+
+      <div id="create-error" class="alert-banner alert-error" style="margin-bottom: 14px;"></div>
+
+      <form id="form-create">
+        <div class="form-grid">
+          <!-- Customer ID is auto-generated by the backend. Hidden from user. -->
+
+          <div class="field-group">
+            <label for="create-name">Customer Full Name *</label>
+            <input type="text" id="create-name" required minlength="2" placeholder="e.g. John Doe" />
+          </div>
+
+          <div class="field-group">
+            <label for="create-phone">Phone Number (10 Digits) *</label>
+            <input type="tel" id="create-phone" required pattern="[0-9]{10}" placeholder="e.g. 9876543210" />
+          </div>
+
+          <div class="field-group">
+            <label for="create-date">Event Date *</label>
+            <input type="date" id="create-date" required />
+          </div>
+
+          <div class="field-group">
+            <label for="create-day">Day of Week *</label>
+            <select id="create-day" required>
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+              <option value="Friday">Friday</option>
+              <option value="Saturday">Saturday</option>
+              <option value="Sunday">Sunday</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="create-width">Hall Width (meters, max 50) *</label>
+            <input type="number" id="create-width" min="1" max="50" value="40" required />
+          </div>
+
+          <div class="field-group">
+            <label for="create-length">Hall Length (meters, max 50) *</label>
+            <input type="number" id="create-length" min="1" max="50" value="30" required />
+          </div>
+
+          <div class="field-group">
+            <label for="create-tables">Number of Tables *</label>
+            <input type="number" id="create-tables" min="1" value="6" required />
+            <small id="create-capacity-hint" style="color: var(--text-muted); font-size: 11px;">Max tables calculated
+              from hall size.</small>
+          </div>
+
+          <div class="field-group">
+            <label for="create-chairs">Chairs per Table *</label>
+            <input type="number" id="create-chairs" min="1" max="8" value="4" required />
+            <small id="create-chairs-hint" style="color: var(--text-muted); font-size: 11px;">Auto selection: up to 8
+              chairs.</small>
+          </div>
+
+          <div class="field-group">
+            <label for="create-tableType">Table Geometry</label>
+            <select id="create-tableType">
+              <option value="auto">Auto Selection</option>
+              <option value="round">Round</option>
+              <option value="square">Square</option>
+              <option value="round-square">Combined Round &amp; Square</option>
+              <option value="round-rectangle">Combined Round &amp; Rectangle</option>
+              <option value="rectangle">Rectangle</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="create-layoutStyle">Spacing Configuration</label>
+            <select id="create-layoutStyle">
+              <option value="standard">Standard Arrangement</option>
+              <option value="spacious">Spacious Arrangement</option>
+            </select>
+          </div>
+
+          <div class="field-group col-full">
+            <label>Add-on Services / Requirements</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" name="create-services" value="Catering Service">
+                Catering Service</label>
+              <label class="checkbox-item"><input type="checkbox" name="create-services"
+                  value="Audio / Visual Equipment"> Audio / Visual Equipment</label>
+              <label class="checkbox-item"><input type="checkbox" name="create-services" value="Stage & Lighting Setup">
+                Stage &amp; Lighting Setup</label>
+              <label class="checkbox-item"><input type="checkbox" name="create-services" value="Floral Decoration">
+                Floral Decoration</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-create')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Registration (POST)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Update Details (PUT /api/customers/:id) -->
+  <div class="modal-backdrop" id="modal-update">
+    <div class="modal-dialog">
+      <div class="modal-title-row">
+        <div>
+          <h3>Update Registration Details</h3>
+          <p>PUT /api/customers/:id &bull; Modify Phone Number, Date, or Hall Specifications</p>
+        </div>
+        <button class="btn-close" onclick="closeModal('modal-update')">&times;</button>
+      </div>
+
+      <div id="update-error" class="alert-banner alert-error" style="margin-bottom: 14px;"></div>
+
+      <form id="form-update">
+        <input type="hidden" id="update-original-id" />
+        <div class="form-grid">
+          <div class="field-group col-full">
+            <label for="update-customerId">Customer ID</label>
+            <input type="text" id="update-customerId" disabled style="background: var(--bg-subtle);" />
+            <small style="color: var(--text-muted); font-size: 11px;">Customer ID is auto-generated and cannot be
+              modified.</small>
+          </div>
+
+          <div class="field-group">
+            <label for="update-name">Customer Full Name *</label>
+            <input type="text" id="update-name" required minlength="2" />
+          </div>
+
+          <div class="field-group">
+            <label for="update-phone">Phone Number (10 Digits) *</label>
+            <input type="tel" id="update-phone" placeholder="10-digit number" pattern="[0-9]{10}" maxlength="10"
+              required />
+            <small id="update-phone-hint" style="color: var(--text-muted); font-size: 11px;">Must be a valid 10-digit
+              number.</small>
+          </div>
+
+          <div class="field-group">
+            <label for="update-date">Event Date *</label>
+            <input type="date" id="update-date" required />
+            <small id="update-date-hint" style="color: var(--text-muted); font-size: 11px;">Cannot be older than current
+              selected or today's date.</small>
+          </div>
+
+          <div class="field-group">
+            <label for="update-day">Day of Week *</label>
+            <select id="update-day" required>
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+              <option value="Friday">Friday</option>
+              <option value="Saturday">Saturday</option>
+              <option value="Sunday">Sunday</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="update-width">Hall Width (meters) *</label>
+            <input type="number" id="update-width" min="1" max="50" required />
+          </div>
+
+          <div class="field-group">
+            <label for="update-length">Hall Length (meters) *</label>
+            <input type="number" id="update-length" min="1" max="50" required />
+          </div>
+
+          <div class="field-group">
+            <label for="update-tables">Number of Tables *</label>
+            <input type="number" id="update-tables" min="1" required />
+            <small id="update-capacity-hint" style="color: var(--text-muted); font-size: 11px;">Max tables calculated
+              from hall size.</small>
+          </div>
+
+          <div class="field-group">
+            <label for="update-chairs">Chairs per Table *</label>
+            <input type="number" id="update-chairs" min="1" max="8" required />
+            <small id="update-chairs-hint" style="color: var(--text-muted); font-size: 11px;">Max 8 chairs per
+              table.</small>
+          </div>
+
+          <div class="field-group">
+            <label for="update-tableType">Table Geometry</label>
+            <select id="update-tableType">
+              <option value="auto">Auto Selection</option>
+              <option value="round">Round</option>
+              <option value="square">Square</option>
+              <option value="round-square">Combined Round &amp; Square</option>
+              <option value="round-rectangle">Combined Round &amp; Rectangle</option>
+              <option value="rectangle">Rectangle</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="update-layoutStyle">Spacing Configuration</label>
+            <select id="update-layoutStyle">
+              <option value="standard">Standard Arrangement</option>
+              <option value="spacious">Spacious Arrangement</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-update')">Cancel</button>
+          <button type="submit" class="btn btn-accent">Save Changes (PUT)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Alter Registration (PATCH /api/customers/:id/alter) -->
+  <div class="modal-backdrop" id="modal-alter">
+    <div class="modal-dialog">
+      <div class="modal-title-row">
+        <div>
+          <h3>Alter Registration</h3>
+          <p>PATCH /api/customers/:id/alter &bull; Modify Status, Add-on Services, and Alteration Notes</p>
+        </div>
+        <button class="btn-close" onclick="closeModal('modal-alter')">&times;</button>
+      </div>
+
+      <div id="alter-error" class="alert-banner alert-error" style="margin-bottom: 14px;"></div>
+
+      <form id="form-alter">
+        <input type="hidden" id="alter-target-id" />
+
+        <div class="form-grid">
+          <div class="field-group col-full">
+            <label>Customer Identifier</label>
+            <input type="text" id="alter-display-id" disabled style="background: var(--bg-subtle);" />
+          </div>
+
+          <div class="field-group col-full">
+            <label for="alter-status">Registration Status *</label>
+            <select id="alter-status" required>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Altered">Altered</option>
+              <option value="Pending">Pending</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+
+          <div class="field-group col-full">
+            <label>Add-on Services / Special Facilities</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" name="alter-services" value="Catering Service">
+                Catering Service</label>
+              <label class="checkbox-item"><input type="checkbox" name="alter-services"
+                  value="Audio / Visual Equipment"> Audio / Visual Equipment</label>
+              <label class="checkbox-item"><input type="checkbox" name="alter-services" value="Stage & Lighting Setup">
+                Stage &amp; Lighting Setup</label>
+              <label class="checkbox-item"><input type="checkbox" name="alter-services" value="Floral Decoration">
+                Floral Decoration</label>
+              <label class="checkbox-item"><input type="checkbox" name="alter-services" value="Acoustic Dampening">
+                Acoustic Dampening</label>
+            </div>
+          </div>
+
+          <div class="field-group col-full">
+            <label>Custom Fields (Optional)</label>
+            <div id="alter-custom-fields-container"></div>
+            <button type="button" class="btn btn-secondary" onclick="addCustomFieldRow()" style="margin-top: 8px; padding: 4px 8px; font-size: 0.85rem;">+ Add Custom Field</button>
+          </div>
+
+          <div class="field-group col-full">
+            <label for="alter-notes">Alteration Notes &amp; Special Instructions</label>
+            <textarea id="alter-notes" rows="4"
+              placeholder="Enter notes detailing changes requested by customer or management..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-actions" style="justify-content: flex-end; display: flex; width: 100%;">
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('modal-alter')">Cancel</button>
+            <button type="submit" class="btn btn-primary"
+              style="background: var(--warning); border-color: var(--warning);">
+              Apply Alterations (PATCH)
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let customersList = [];
+    let selectedCustomer = null;
+    let layoutViewMode = 'both'; // 'both', 'standard', 'spacious'
+
+    const API_BASE = window.location.port === '3001' ? '' : 'http://localhost:3001';
+
+    // DOM Elements
+    const tbody = document.getElementById('registrations-tbody');
+    const filterInput = document.getElementById('filter-input');
+    const systemAlert = document.getElementById('system-alert');
+    const tableCountBadge = document.getElementById('table-count-badge');
+    const inspectionPanel = document.getElementById('inspection-panel');
+
+    function setSystemAlert(message, type = 'success') {
+      systemAlert.className = `alert-banner active alert-${type}`;
+      systemAlert.textContent = message;
+      setTimeout(() => {
+        systemAlert.className = 'alert-banner';
+      }, 4500);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function scrollToDirectory() {
+      document.getElementById('directory-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // 1. Fetch Registrations (GET /api/customers)
+    async function fetchRegistrations() {
+      try {
+        const query = filterInput.value.trim();
+        const url = query ? `${API_BASE}/api/customers?q=${encodeURIComponent(query)}` : `${API_BASE}/api/customers`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.success) {
+          customersList = data.customers || [];
+          renderTable(customersList);
+          updateMetrics(customersList);
+
+          if (customersList.length > 0 && !selectedCustomer) {
+            viewCustomer(customersList[0], false); // Don't auto-scroll on initial page load
+          } else if (customersList.length === 0) {
+            resetView();
+          }
+        }
+      } catch (err) {
+        console.error('Fetch error:', err);
+        setSystemAlert('Error communicating with backend. Verify node server.js is running on port 3001.', 'error');
+      }
+    }
+
+    // 2. Sync / Pull from Exp 2
+    const btnSyncExp2 = document.getElementById('btn-sync-exp2');
+    if (btnSyncExp2) {
+      btnSyncExp2.onclick = async () => {
+        try {
+          const res = await fetch(`${API_BASE}/api/sync-exp2`);
+          const data = await res.json();
+          if (data.success) {
+            setSystemAlert(`Synchronized with Exp 2 records (${data.count} total).`, 'success');
+            await fetchRegistrations();
+          }
+        } catch (err) {
+          setSystemAlert('Error pulling bookings from Exp 2.', 'error');
+        }
+      };
+    }
+
+    // 3. Render Directory Table
+    function renderTable(list) {
+      tbody.innerHTML = '';
+      tableCountBadge.textContent = `${list.length} Records`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 30px; color: var(--text-muted);">
+              No customer registrations found. Use "New Registration" to add an entry.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      list.forEach(c => {
+        const tr = document.createElement('tr');
+        const isSelected = selectedCustomer && selectedCustomer.customerId === c.customerId;
+        if (isSelected) {
+          tr.classList.add('selected-row');
+        }
+
+        const statusClass = `badge-${(c.status || 'confirmed').toLowerCase()}`;
+        const servicesList = Array.isArray(c.services) && c.services.length > 0
+          ? c.services.join(', ')
+          : 'Standard Setup';
+
+        tr.innerHTML = `
+          <td>
+            <span class="badge badge-id">${escapeHtml(c.customerId)}</span>
+            
+          </td>
+          <td>
+            <strong>${escapeHtml(c.name)}</strong><br>
+            <span style="font-size: 11px; color: var(--text-secondary);">${escapeHtml(c.phone)}</span>
+          </td>
+          <td>
+            ${escapeHtml(c.date)}<br>
+            <span style="font-size: 11px; color: var(--text-muted);">${escapeHtml(c.day)}</span>
+          </td>
+          <td>
+            ${c.hallWidth}m &times; ${c.hallLength}m<br>
+            <span style="font-size: 11px; color: var(--text-muted);">${c.hallWidth * c.hallLength} m&sup2;</span>
+          </td>
+          <td>
+            ${c.tables} tbl &bull; ${c.chairs} ch/tbl<br>
+            <span style="font-size: 11px; color: var(--text-muted); text-transform: capitalize;">${escapeHtml(c.layoutStyle || 'standard')}</span>
+          </td>
+          <td><span class="badge ${statusClass}">${escapeHtml(c.status || 'Confirmed')}</span></td>
+          <td style="font-size: 11px; color: var(--text-secondary); max-width: 170px;">${escapeHtml(servicesList)}</td>
+          <td>
+            <div class="btn-action-group">
+              <button class="btn btn-view btn-sm ${isSelected ? 'active-view' : ''}" onclick="viewCustomerById('${c.customerId}')" title="Display customer details and Exp 2 floor plan below the list">${isSelected ? 'Viewing Plan' : 'View Plan'}</button>
+              <button class="btn btn-update btn-sm" onclick="openUpdateModal('${c.customerId}')" title="Modify Details">Update</button>
+              <button class="btn btn-alter btn-sm" onclick="openAlterModal('${c.customerId}')" title="Alter Requirements">Alter</button>
+              <button class="btn btn-delete btn-sm" onclick="handleDelete('${c.customerId}')" title="Delete Record">Delete</button>
+            </div>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 4. Update Summary Statistics
+    function updateMetrics(list) {
+      const total = list.length;
+      const confirmed = list.filter(c => (c.status || '').toLowerCase() === 'confirmed').length;
+      const altered = list.filter(c => (c.status || '').toLowerCase() === 'altered').length;
+      const tables = list.reduce((sum, c) => sum + (parseInt(c.tables, 10) || 0), 0);
+      const chairs = list.reduce((sum, c) => sum + ((parseInt(c.tables, 10) || 0) * (parseInt(c.chairs, 10) || 0)), 0);
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-confirmed').textContent = confirmed;
+      document.getElementById('stat-altered').textContent = altered;
+      document.getElementById('stat-tables').textContent = tables;
+      document.getElementById('stat-chairs').textContent = chairs;
+    }
+
+    // 5. VIEW ACTION: Show ALL Customer Data & Render Exp 2 Layout BELOW the Table
+    function viewCustomerById(id) {
+      const c = customersList.find(item => item.customerId == id);
+      if (c) viewCustomer(c, true); // true = smooth scroll down to visualizer below
+    }
+
+    function updateSelectedLayoutVisuals(selectedStyle) {
+      const isSpacious = selectedStyle === 'spacious';
+
+      // Update Tab text
+      const tabSelected = document.getElementById('tab-selected');
+      if (tabSelected) {
+        tabSelected.textContent = `Selected Layout (${isSpacious ? 'Spacious' : 'Standard'})`;
+      }
+
+      // Customer choice badges on the layout cards
+      const stdBadge = document.getElementById('std-selected-badge');
+      const spBadge = document.getElementById('spacious-selected-badge');
+      if (stdBadge) stdBadge.style.display = isSpacious ? 'none' : 'inline-flex';
+      if (spBadge) spBadge.style.display = isSpacious ? 'inline-flex' : 'none';
+
+      // Section borders & highlights
+      const secStd = document.getElementById('section-standard');
+      const secSp = document.getElementById('section-spacious');
+      if (secStd) secStd.classList.toggle('selected-layout-section', !isSpacious);
+      if (secSp) secSp.classList.toggle('selected-layout-section', isSpacious);
+    }
+
+    function viewCustomer(c, doScroll = true) {
+      selectedCustomer = c;
+      inspectionPanel.style.display = 'flex';
+
+      const selectedStyle = (c.layoutStyle || 'standard').toLowerCase();
+      const styleLabel = selectedStyle === 'spacious' ? 'Spacious Arrangement' : 'Standard Arrangement';
+
+      // Update active badge and inspection panel title
+      const activeBadge = document.getElementById('inspection-active-badge');
+      if (activeBadge) activeBadge.textContent = `${c.customerId} • ${c.name} (${selectedStyle.toUpperCase()})`;
+      const panelTitle = document.getElementById('inspection-panel-title');
+      if (panelTitle) panelTitle.textContent = `Floor Plan: ${c.name} [${styleLabel}]`;
+
+      // Highlight active table row and update view button state
+      renderTable(customersList);
+
+      // Populate ALL customer data into the Overview Card
+      const totalChairs = (parseInt(c.tables, 10) || 0) * (parseInt(c.chairs, 10) || 0);
+      const area = (parseFloat(c.hallWidth) || 0) * (parseFloat(c.hallLength) || 0);
+      const servicesStr = Array.isArray(c.services) && c.services.length > 0 ? c.services.join(', ') : 'Standard Setup (No optional add-ons)';
+
+      document.getElementById('card-eyebrow').textContent = `Customer Details  ${c.customerId}`;
+      document.getElementById('card-customer-name').textContent = `${c.name}`;
+      document.getElementById('card-status-pill').textContent = `Status: ${c.status || 'Confirmed'}`;
+
+      document.getElementById('card-cust-id').textContent = c.customerId || '--';
+
+      document.getElementById('card-phone').textContent = c.phone;
+      document.getElementById('card-date-day').textContent = `${c.date} (${c.day})`;
+      document.getElementById('card-dimensions').textContent = `${c.hallWidth}m × ${c.hallLength}m`;
+      document.getElementById('card-area').textContent = `${area} m²`;
+      document.getElementById('card-tables-chairs').textContent = `${c.tables} Tables • ${c.chairs} Chairs/Table (${totalChairs} Seats)`;
+      document.getElementById('card-table-type').textContent = formatTableType(c.tableType);
+
+      const layoutStyleEl = document.getElementById('card-layout-style');
+      layoutStyleEl.textContent = styleLabel;
+      layoutStyleEl.className = 'val selected-choice-badge badge-outline';
+
+      document.getElementById('card-services').textContent = servicesStr;
+      document.getElementById('card-notes').textContent = c.alterationNotes || 'No alteration notes recorded.';
+
+      // Render Floor Plans using Exp 2 Engine
+      renderExp2FloorPlans(c);
+
+      // Update tabs & badges and activate the layout that has been selected
+      updateSelectedLayoutVisuals(selectedStyle);
+      setLayoutViewMode('selected');
+
+      // Smoothly scroll down so the visualizer appears directly below the list
+      if (doScroll) {
+        inspectionPanel.classList.remove('panel-focus');
+        void inspectionPanel.offsetWidth; // trigger reflow
+        inspectionPanel.classList.add('panel-focus');
+        inspectionPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function closeInspectionPanel() {
+      selectedCustomer = null;
+      inspectionPanel.style.display = 'none';
+      renderTable(customersList);
+      scrollToDirectory();
+    }
+
+    function formatTableType(t) {
+      switch (t) {
+        case 'round': return 'Round';
+        case 'square': return 'Square';
+        case 'rectangle': return 'Rectangle';
+        case 'round-square': return 'Round and Square';
+        case 'round-rectangle': return 'Round and Rectangle';
+        default: return 'Auto Selection';
+      }
+    }
+
+    // Toggle layout visibility
+    function setLayoutViewMode(mode) {
+      layoutViewMode = mode;
+      const selectedStyle = (selectedCustomer && selectedCustomer.layoutStyle) ? selectedCustomer.layoutStyle.toLowerCase() : 'standard';
+
+      const tabSelected = document.getElementById('tab-selected');
+      const tabBoth = document.getElementById('tab-both');
+      const tabStd = document.getElementById('tab-std');
+      const tabSpacious = document.getElementById('tab-spacious');
+
+      if (tabSelected) tabSelected.classList.toggle('active', mode === 'selected');
+      if (tabBoth) tabBoth.classList.toggle('active', mode === 'both');
+      if (tabStd) tabStd.classList.toggle('active', mode === 'standard');
+      if (tabSpacious) tabSpacious.classList.toggle('active', mode === 'spacious');
+
+      const gridContainer = document.getElementById('dual-floor-grid');
+      const secStd = document.getElementById('section-standard');
+      const secSp = document.getElementById('section-spacious');
+
+      if (mode === 'selected') {
+        gridContainer.style.gridTemplateColumns = '1fr';
+        if (selectedStyle === 'spacious') {
+          secStd.style.display = 'none';
+          secSp.style.display = 'flex';
+        } else {
+          secStd.style.display = 'flex';
+          secSp.style.display = 'none';
+        }
+      } else if (mode === 'both') {
+        gridContainer.style.gridTemplateColumns = window.innerWidth > 1180 ? '1fr 1fr' : '1fr';
+        secStd.style.display = 'flex';
+        secSp.style.display = 'flex';
+      } else if (mode === 'standard') {
+        gridContainer.style.gridTemplateColumns = '1fr';
+        secStd.style.display = 'flex';
+        secSp.style.display = 'none';
+      } else if (mode === 'spacious') {
+        gridContainer.style.gridTemplateColumns = '1fr';
+        secStd.style.display = 'none';
+        secSp.style.display = 'flex';
+      }
+    }
+
+    /* ==========================================================================
+       AUTHENTIC EXP 2 FLOOR GENERATOR (Table Geometry & Perimeter Chairs)
+       ========================================================================== */
+    function getTableConfig(numChairs, tableType = 'auto', index = 0) {
+      let type = 'table square';
+      if (tableType === 'auto') {
+        if (numChairs <= 2) type = 'table round';
+        else if (numChairs <= 4) type = 'table square';
+        else type = 'table rectangle';
+      } else if (tableType === 'round-square') {
+        type = index % 2 === 0 ? 'table round' : 'table square';
+      } else if (tableType === 'round-rectangle') {
+        type = index % 2 === 0 ? 'table round' : 'table rectangle';
+      } else {
+        type = 'table ' + tableType;
+      }
+
+      if (type === 'table round') numChairs = Math.min(numChairs, 6);
+      if (type === 'table square') numChairs = Math.min(numChairs, 4);
+      if (type === 'table rectangle') numChairs = Math.min(numChairs, 8);
+
+      let chairs = [];
+      if (numChairs === 1) chairs = ['chair-n'];
+      else if (numChairs === 2) chairs = ['chair-n', 'chair-s'];
+      else if (numChairs === 3) chairs = ['chair-n', 'chair-se', 'chair-sw'];
+      else if (numChairs === 4) chairs = ['chair-n', 'chair-e', 'chair-s', 'chair-w'];
+      else if (numChairs === 5) chairs = ['chair-n', 'chair-ne', 'chair-se', 'chair-s', 'chair-w'];
+      else if (numChairs === 6) chairs = ['chair-n', 'chair-ne', 'chair-se', 'chair-s', 'chair-sw', 'chair-nw'];
+      else if (numChairs === 7) chairs = ['chair-n', 'chair-ne', 'chair-e', 'chair-se', 'chair-s', 'chair-sw', 'chair-w'];
+      else chairs = ['chair-n', 'chair-ne', 'chair-e', 'chair-se', 'chair-s', 'chair-sw', 'chair-w', 'chair-nw'];
+
+      return { type, chairs };
+    }
+
+    function populateExp2Grid(gridId, numTables, numChairs, tableType, isSpacious) {
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
+
+      if (isSpacious) {
+        grid.style.display = 'flex';
+        grid.style.flexDirection = 'column';
+        grid.style.justifyContent = 'space-between';
+        grid.style.padding = '30px';
+        grid.style.flex = '1';
+        grid.style.minHeight = '100%';
+      } else {
+        grid.style.display = 'grid';
+        grid.style.gap = '26px 20px';
+        grid.style.gridTemplateColumns = numTables <= 4 ? 'repeat(2, 1fr)' : numTables <= 9 ? 'repeat(3, 1fr)' : 'repeat(4, 1fr)';
+        grid.style.padding = '16px';
+      }
+      grid.innerHTML = '';
+
+      let cols = numTables === 1 ? 1 : (numTables <= 4 ? 2 : (numTables <= 9 ? 3 : 4));
+      let currentRowDiv = null;
+      let itemsInCurrentRow = 0;
+
+      for (let i = 0; i < numTables; i++) {
+        const configIndex = isSpacious ? (numTables - i) : i;
+        const config = getTableConfig(numChairs, tableType, configIndex);
+        const spot = document.createElement('div');
+        spot.className = 'table-spot';
+
+        const table = document.createElement('div');
+        table.className = config.type;
+        table.textContent = `T${i + 1}`;
+
+        const isStrictlyRound = config.type === 'table round';
+
+        config.chairs.forEach((c, idx) => {
+          const chair = document.createElement('span');
+          if (isStrictlyRound) {
+            chair.className = 'chair';
+            const angle = (idx * (360 / config.chairs.length)) - 90;
+            chair.style.top = '50%';
+            chair.style.left = '50%';
+            chair.style.margin = '-9px 0 0 -9px';
+            chair.style.transform = `rotate(${angle}deg) translate(68px)`;
+          } else {
+            chair.className = `chair ${c}`;
+          }
+          table.appendChild(chair);
+        });
+
+        spot.appendChild(table);
+
+        if (isSpacious) {
+          if (itemsInCurrentRow === 0) {
+            currentRowDiv = document.createElement('div');
+            currentRowDiv.style.display = 'flex';
+            currentRowDiv.style.width = '100%';
+
+            const remaining = numTables - i;
+            if (remaining < cols) {
+              currentRowDiv.style.justifyContent = 'center';
+              currentRowDiv.style.gap = '60px';
+            } else {
+              currentRowDiv.style.justifyContent = cols > 1 ? 'space-between' : 'center';
+            }
+            grid.appendChild(currentRowDiv);
+          }
+          currentRowDiv.appendChild(spot);
+          itemsInCurrentRow++;
+          if (itemsInCurrentRow === cols) itemsInCurrentRow = 0;
+        } else {
+          grid.appendChild(spot);
+        }
+      }
+    }
+
+    function renderExp2FloorPlans(c) {
+      const w = parseFloat(c.hallWidth) || 20;
+      const l = parseFloat(c.hallLength) || 30;
+      const numTables = parseInt(c.tables, 10) || 4;
+      const numChairs = parseInt(c.chairs, 10) || 4;
+      const tableType = c.tableType || 'auto';
+
+      const eyebrowStr = `Booked for ${c.name} &bull; ${c.customerId} (${c.day}, ${c.date})`;
+      const pillStr = `${numTables} Tables &bull; ${numTables * numChairs} Total Chairs`;
+
+      // Calculate dynamic dimensions for the visualizer
+      const scale = 15; // 15px per meter
+      const setFloorDimensions = (floorId) => {
+        const el = document.getElementById(floorId);
+        if (el) {
+          el.style.width = '100%';
+          // Limit max width so it doesn't get ridiculously large, but let aspect-ratio control height completely
+          el.style.maxWidth = `${w * scale}px`;
+          el.style.minHeight = 'unset'; // Remove previous minHeight constraints to preserve aspect ratio
+          el.style.height = 'auto';
+          el.style.aspectRatio = `${w} / ${l}`;
+          el.style.margin = '0 auto'; // Center it
+        }
+      };
+
+      // Update Standard section
+      document.getElementById('std-eyebrow').innerHTML = eyebrowStr;
+      document.getElementById('std-title').textContent = `${c.name}'s Hall Plan • ${w}m × ${l}m (Standard)`;
+      document.getElementById('std-pill').innerHTML = pillStr;
+      document.getElementById('std-dim-w').textContent = `Width: ${w}m`;
+      document.getElementById('std-dim-l').textContent = `Length: ${l}m`;
+      setFloorDimensions('floor-standard');
+      populateExp2Grid('grid-standard', numTables, numChairs, tableType, false);
+
+      // Update Spacious section
+      document.getElementById('spacious-eyebrow').innerHTML = eyebrowStr;
+      document.getElementById('spacious-title').textContent = `${c.name}'s Hall Plan • ${w}m × ${l}m (Spacious)`;
+      document.getElementById('spacious-pill').innerHTML = pillStr;
+      document.getElementById('spacious-dim-w').textContent = `Width: ${w}m`;
+      document.getElementById('spacious-dim-l').textContent = `Length: ${l}m`;
+      setFloorDimensions('floor-spacious');
+      populateExp2Grid('grid-spacious', numTables, numChairs, tableType, true);
+    }
+
+    function resetView() {
+      document.getElementById('card-eyebrow').textContent = 'No Registration Selected';
+      document.getElementById('card-customer-name').textContent = 'No Record';
+      document.getElementById('card-status-pill').textContent = 'Status: --';
+      document.getElementById('grid-standard').innerHTML = '<p style="color:var(--text-muted); font-size:12px;">No active registration.</p>';
+      document.getElementById('grid-spacious').innerHTML = '<p style="color:var(--text-muted); font-size:12px;">No active registration.</p>';
+    }
+
+    // 6. Auto-Generate Unique Customer ID (GET /api/customers/next-id)
+    async function requestNextCustomerId() {
+      // Intentionally left blank as ID is now fully generated by the backend on submit.
+    }
+
+    function getChairLimitForType(tType) {
+      switch (tType) {
+        case 'square': return 4;
+        case 'round': return 6;
+        case 'round-square': return 6;
+        case 'rectangle': return 8;
+        case 'round-rectangle': return 8;
+        default: return 8;
+      }
+    }
+
+    function updateModalConstraints(prefix) {
+      const widthEl = document.getElementById(`${prefix}-width`);
+      const lengthEl = document.getElementById(`${prefix}-length`);
+      const tablesEl = document.getElementById(`${prefix}-tables`);
+      const chairsEl = document.getElementById(`${prefix}-chairs`);
+      const typeEl = document.getElementById(`${prefix}-tableType`);
+      const capHintEl = document.getElementById(`${prefix}-capacity-hint`);
+      const chairHintEl = document.getElementById(`${prefix}-chairs-hint`);
+
+      if (!widthEl || !lengthEl || !tablesEl || !chairsEl || !typeEl) return;
+
+      const w = parseFloat(widthEl.value) || 0;
+      const l = parseFloat(lengthEl.value) || 0;
+      const maxTables = (w > 0 && l > 0) ? Math.floor(w / 2) * Math.floor(l / 2) : 0;
+      if (capHintEl) {
+        capHintEl.textContent = maxTables > 0 ? `Max capacity: ${maxTables} tables for ${w}m × ${l}m hall.` : 'Enter valid dimensions.';
+        const currentTables = parseInt(tablesEl.value, 10);
+        capHintEl.style.color = (currentTables > maxTables && maxTables > 0) ? 'var(--danger)' : 'var(--text-muted)';
+      }
+
+      const limit = getChairLimitForType(typeEl.value);
+      chairsEl.max = limit;
+      if (chairHintEl) {
+        const typeLabel = typeEl.options[typeEl.selectedIndex] ? typeEl.options[typeEl.selectedIndex].text : typeEl.value;
+        chairHintEl.textContent = `${typeLabel}: max ${limit} chairs/table.`;
+        const currentChairs = parseInt(chairsEl.value, 10);
+        chairHintEl.style.color = (currentChairs > limit) ? 'var(--danger)' : 'var(--text-muted)';
+      }
+    }
+
+    ['update-width', 'update-length', 'update-tables', 'update-chairs', 'update-tableType'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', () => updateModalConstraints('update'));
+        el.addEventListener('change', () => updateModalConstraints('update'));
+      }
+    });
+
+    ['create-width', 'create-length', 'create-tables', 'create-chairs', 'create-tableType'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', () => updateModalConstraints('create'));
+        el.addEventListener('change', () => updateModalConstraints('create'));
+      }
+    });
+
+
+
+    const btnOpenCreate = document.getElementById('btn-open-create');
+    if (btnOpenCreate) {
+      btnOpenCreate.onclick = () => {
+        document.getElementById('form-create').reset();
+        document.getElementById('create-error').className = 'alert-banner';
+        document.getElementById('create-error').textContent = '';
+        document.getElementById('create-date').min = new Date().toISOString().split('T')[0];
+        requestNextCustomerId();
+        updateModalConstraints('create');
+        openModal('modal-create');
+      };
+    }
+
+    // 7. Handle Create Registration (POST /api/customers)
+    document.getElementById('form-create').onsubmit = async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('create-error');
+      errBox.className = 'alert-banner';
+      errBox.textContent = '';
+
+      const selectedServices = Array.from(document.querySelectorAll('input[name="create-services"]:checked')).map(cb => cb.value);
+
+      const payload = {
+        name: document.getElementById('create-name').value.trim(),
+        phone: document.getElementById('create-phone').value.trim(),
+        date: document.getElementById('create-date').value,
+        day: document.getElementById('create-day').value,
+        hallWidth: parseFloat(document.getElementById('create-width').value),
+        hallLength: parseFloat(document.getElementById('create-length').value),
+        tables: parseInt(document.getElementById('create-tables').value, 10),
+        chairs: parseInt(document.getElementById('create-chairs').value, 10),
+        tableType: document.getElementById('create-tableType').value,
+        layoutStyle: document.getElementById('create-layoutStyle').value,
+        services: selectedServices
+      };
+
+      // Client-side validations (Same as Exp 2)
+      if (!payload.name || payload.name.length < 2) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Customer name must be at least 2 characters.';
+        document.getElementById('create-name').focus();
+        return;
+      }
+
+      if (!/^\d{10}$/.test(payload.phone)) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Phone must be a valid 10-digit number.';
+        document.getElementById('create-phone').focus();
+        return;
+      }
+
+      if (!payload.date) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Event date is required.';
+        document.getElementById('create-date').focus();
+        return;
+      }
+
+      const todayStr = new Date().toISOString().split('T')[0];
+      if (payload.date < todayStr) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = `Event date cannot be older than today's date (${todayStr}).`;
+        document.getElementById('create-date').focus();
+        return;
+      }
+
+      if (isNaN(payload.hallWidth) || isNaN(payload.hallLength) || payload.hallWidth <= 0 || payload.hallLength <= 0) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Hall dimensions must be positive numbers.';
+        document.getElementById('create-width').focus();
+        return;
+      }
+
+      if (payload.hallWidth > 50 || payload.hallLength > 50) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Hall dimensions cannot exceed 50m × 50m.';
+        document.getElementById('create-width').focus();
+        return;
+      }
+
+      if (isNaN(payload.tables) || payload.tables < 1) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'No. of tables must be at least 1.';
+        document.getElementById('create-tables').focus();
+        return;
+      }
+
+      const maxTables = Math.floor(payload.hallWidth / 2) * Math.floor(payload.hallLength / 2);
+      if (payload.tables > maxTables) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = `Cannot fit ${payload.tables} tables in a ${payload.hallWidth}m × ${payload.hallLength}m hall. Maximum capacity is ${maxTables} tables.`;
+        document.getElementById('create-tables').focus();
+        return;
+      }
+
+      if (payload.tableType === 'auto' && payload.chairs > 8) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Auto tables can only have up to 8 chairs.';
+        document.getElementById('create-chairs').focus();
+        return;
+      }
+      if (payload.tableType === 'round' && payload.chairs > 6) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Round tables can only have up to 6 chairs.';
+        document.getElementById('create-chairs').focus();
+        return;
+      }
+      if (payload.tableType === 'square' && payload.chairs > 4) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Square tables can only have up to 4 chairs.';
+        document.getElementById('create-chairs').focus();
+        return;
+      }
+      if (payload.tableType === 'round-square' && payload.chairs > 6) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Round and Square tables can only have up to 6 chairs (Squares get 4 max, Rounds get 6).';
+        document.getElementById('create-chairs').focus();
+        return;
+      }
+      if (payload.tableType === 'rectangle' && payload.chairs > 8) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Rectangle tables can only have up to 8 chairs.';
+        document.getElementById('create-chairs').focus();
+        return;
+      }
+      if (payload.tableType === 'round-rectangle' && payload.chairs > 8) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Round and Rectangle tables can only have up to 8 chairs (Rounds get 6 max, Rectangles get 8).';
+        document.getElementById('create-chairs').focus();
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/customers`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (res.status === 409) {
+          errBox.className = 'alert-banner active alert-error';
+          errBox.textContent = data.error || 'Conflict: Customer ID already exists. Please choose a unique ID.';
+          return;
+        }
+
+        if (!res.ok || data.error) {
+          errBox.className = 'alert-banner active alert-error';
+          errBox.textContent = data.error || 'Failed to create registration.';
+          return;
+        }
+
+        closeModal('modal-create');
+        setSystemAlert(`Registration created successfully with Customer ID: ${data.customer.customerId}`, 'success');
+        await fetchRegistrations();
+        viewCustomerById(data.customer.customerId);
+      } catch (err) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Network or server failure while connecting to POST /api/customers.';
+      }
+    };
+
+    // 8. Handle Update Details (PUT /api/customers/:id)
+    function openUpdateModal(id) {
+      const c = customersList.find(item => item.customerId == id);
+      if (!c) return;
+
+      const errBox = document.getElementById('update-error');
+      errBox.className = 'alert-banner';
+      errBox.textContent = '';
+
+      const todayStr = new Date().toISOString().split('T')[0];
+      const minDate = (c.date && c.date < todayStr) ? c.date : todayStr;
+      const dateInput = document.getElementById('update-date');
+      dateInput.min = minDate;
+      dateInput.dataset.minDate = minDate;
+      dateInput.dataset.currentDate = c.date || '';
+
+      const hintEl = document.getElementById('update-date-hint');
+      if (hintEl) {
+        hintEl.textContent = minDate === todayStr
+          ? `Cannot be older than today's date (${todayStr}).`
+          : `Cannot be older than current selected date (${c.date}).`;
+      }
+
+      document.getElementById('update-original-id').value = c.customerId;
+      document.getElementById('update-customerId').value = c.customerId || '';
+      document.getElementById('update-name').value = c.name;
+      document.getElementById('update-phone').value = c.phone;
+      document.getElementById('update-date').value = c.date;
+      document.getElementById('update-day').value = c.day;
+      document.getElementById('update-width').value = c.hallWidth;
+      document.getElementById('update-length').value = c.hallLength;
+      document.getElementById('update-tables').value = c.tables;
+      document.getElementById('update-chairs').value = c.chairs;
+      document.getElementById('update-tableType').value = c.tableType || 'auto';
+      document.getElementById('update-layoutStyle').value = c.layoutStyle || 'standard';
+
+      updateModalConstraints('update');
+      openModal('modal-update');
+    }
+
+    // Phone input restriction to digits only
+    const updatePhoneInput = document.getElementById('update-phone');
+    if (updatePhoneInput) {
+      updatePhoneInput.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+      });
+    }
+    const createPhoneInput = document.getElementById('create-phone');
+    if (createPhoneInput) {
+      createPhoneInput.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+      });
+    }
+
+    document.getElementById('form-update').onsubmit = async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('update-error');
+      errBox.className = 'alert-banner';
+      errBox.textContent = '';
+
+      const originalId = document.getElementById('update-original-id').value;
+      const targetId = document.getElementById('update-customerId').value.trim();
+
+      const payload = {
+        customerId: targetId,
+        name: document.getElementById('update-name').value.trim(),
+        phone: document.getElementById('update-phone').value.trim(),
+        date: document.getElementById('update-date').value,
+        day: document.getElementById('update-day').value,
+        hallWidth: parseFloat(document.getElementById('update-width').value),
+        hallLength: parseFloat(document.getElementById('update-length').value),
+        tables: parseInt(document.getElementById('update-tables').value, 10),
+        chairs: parseInt(document.getElementById('update-chairs').value, 10),
+        tableType: document.getElementById('update-tableType').value,
+        layoutStyle: document.getElementById('update-layoutStyle').value
+      };
+
+      // Client-side validations (Same as Exp 2)
+      if (!targetId) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Customer ID is required.';
+        document.getElementById('update-customerId').focus();
+        return;
+      }
+
+      if (!payload.name || payload.name.length < 2) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Customer name must be at least 2 characters.';
+        document.getElementById('update-name').focus();
+        return;
+      }
+
+      if (!payload.phone || !/^\d{10}$/.test(payload.phone)) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Phone must be a valid 10-digit number.';
+        document.getElementById('update-phone').focus();
+        return;
+      }
+
+      if (!payload.date) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Event date is required.';
+        document.getElementById('update-date').focus();
+        return;
+      }
+
+      const todayStr = new Date().toISOString().split('T')[0];
+      const minDate = document.getElementById('update-date').dataset.minDate || todayStr;
+      const currentDate = document.getElementById('update-date').dataset.currentDate || '';
+
+      if (payload.date < minDate) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = minDate === todayStr
+          ? `Event date cannot be older than today's date (${todayStr}).`
+          : `Event date cannot be older than the current selected date (${currentDate}) or today's date (${todayStr}).`;
+        document.getElementById('update-date').focus();
+        return;
+      }
+
+      if (!payload.day) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Event day is required.';
+        document.getElementById('update-day').focus();
+        return;
+      }
+
+      if (isNaN(payload.hallWidth) || isNaN(payload.hallLength) || payload.hallWidth <= 0 || payload.hallLength <= 0) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Hall dimensions must be positive numbers.';
+        document.getElementById('update-width').focus();
+        return;
+      }
+
+      if (payload.hallWidth > 50 || payload.hallLength > 50) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Hall dimensions cannot exceed 50m × 50m.';
+        document.getElementById('update-width').focus();
+        return;
+      }
+
+      if (isNaN(payload.tables) || payload.tables < 1) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'No. of tables must be at least 1.';
+        document.getElementById('update-tables').focus();
+        return;
+      }
+
+      const maxTables = Math.floor(payload.hallWidth / 2) * Math.floor(payload.hallLength / 2);
+      if (payload.tables > maxTables) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = `Cannot fit ${payload.tables} tables in a ${payload.hallWidth}m × ${payload.hallLength}m hall. Maximum capacity is ${maxTables} tables.`;
+        document.getElementById('update-tables').focus();
+        return;
+      }
+
+      if (payload.tableType === 'auto' && payload.chairs > 8) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Auto tables can only have up to 8 chairs.';
+        document.getElementById('update-chairs').focus();
+        return;
+      }
+      if (payload.tableType === 'round' && payload.chairs > 6) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Round tables can only have up to 6 chairs.';
+        document.getElementById('update-chairs').focus();
+        return;
+      }
+      if (payload.tableType === 'square' && payload.chairs > 4) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Square tables can only have up to 4 chairs.';
+        document.getElementById('update-chairs').focus();
+        return;
+      }
+      if (payload.tableType === 'round-square' && payload.chairs > 6) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Round and Square tables can only have up to 6 chairs (Squares get 4 max, Rounds get 6).';
+        document.getElementById('update-chairs').focus();
+        return;
+      }
+      if (payload.tableType === 'rectangle' && payload.chairs > 8) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Rectangle tables can only have up to 8 chairs.';
+        document.getElementById('update-chairs').focus();
+        return;
+      }
+      if (payload.tableType === 'round-rectangle' && payload.chairs > 8) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Round and Rectangle tables can only have up to 8 chairs (Rounds get 6 max, Rectangles get 8).';
+        document.getElementById('update-chairs').focus();
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/customers/${encodeURIComponent(originalId)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (res.status === 409) {
+          errBox.className = 'alert-banner active alert-error';
+          errBox.textContent = data.error || 'Conflict: New Customer ID already exists.';
+          return;
+        }
+
+        if (!res.ok || data.error) {
+          errBox.className = 'alert-banner active alert-error';
+          errBox.textContent = data.error || 'Update failed.';
+          return;
+        }
+
+        closeModal('modal-update');
+        setSystemAlert(`Customer record ${data.customer.customerId} updated successfully.`, 'success');
+        await fetchRegistrations();
+        viewCustomerById(data.customer.customerId);
+      } catch (err) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Server communication error during PUT update.';
+      }
+    };
+
+    // 9. Handle Alter Registration (PATCH /api/customers/:id/alter)
+    function addCustomFieldRow(key = '', value = '') {
+      const container = document.getElementById('alter-custom-fields-container');
+      const row = document.createElement('div');
+      row.className = 'custom-field-row';
+      row.style.display = 'flex';
+      row.style.gap = '10px';
+      row.style.marginBottom = '10px';
+      
+      row.innerHTML = `
+        <input type="text" placeholder="Field Name" class="custom-field-key" value="${key}" style="flex: 1;">
+        <input type="text" placeholder="Field Value" class="custom-field-value" value="${value}" style="flex: 2;">
+        <button type="button" class="btn" onclick="this.parentElement.remove()" style="background: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 500;">Delete</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function openAlterModal(id) {
+      const c = customersList.find(item => item.customerId == id);
+      if (!c) return;
+
+      document.getElementById('alter-error').className = 'alert-banner';
+      document.getElementById('alter-target-id').value = c.customerId;
+      document.getElementById('alter-display-id').value = `${c.customerId} - ${c.name}`;
+      document.getElementById('alter-status').value = c.status || 'Confirmed';
+      document.getElementById('alter-notes').value = c.alterationNotes || '';
+
+      const serviceCheckboxes = document.querySelectorAll('input[name="alter-services"]');
+      const activeServices = Array.isArray(c.services) ? c.services : [];
+      serviceCheckboxes.forEach(cb => {
+        cb.checked = activeServices.includes(cb.value);
+      });
+
+      document.getElementById('alter-custom-fields-container').innerHTML = '';
+      if (c.customFields) {
+        for (const [k, v] of Object.entries(c.customFields)) {
+          addCustomFieldRow(k, v);
+        }
+      }
+
+      openModal('modal-alter');
+    }
+
+    document.getElementById('form-alter').onsubmit = async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('alter-error');
+      errBox.className = 'alert-banner';
+
+      const customerId = document.getElementById('alter-target-id').value;
+      const selectedServices = Array.from(document.querySelectorAll('input[name="alter-services"]:checked')).map(cb => cb.value);
+
+      const customFields = {};
+      document.querySelectorAll('#alter-custom-fields-container .custom-field-row').forEach(row => {
+        const key = row.querySelector('.custom-field-key').value.trim();
+        const value = row.querySelector('.custom-field-value').value.trim();
+        if (key) {
+          customFields[key] = value;
+        }
+      });
+
+      const payload = {
+        status: document.getElementById('alter-status').value,
+        services: selectedServices,
+        alterationNotes: document.getElementById('alter-notes').value.trim(),
+        customFields: customFields
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/customers/${encodeURIComponent(customerId)}/alter`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          errBox.className = 'alert-banner active alert-error';
+          errBox.textContent = data.error || 'Failed to alter registration.';
+          return;
+        }
+
+        closeModal('modal-alter');
+        setSystemAlert(`Registration ${customerId} altered successfully (Status: ${data.customer.status}).`, 'info');
+        await fetchRegistrations();
+        viewCustomerById(customerId);
+      } catch (err) {
+        errBox.className = 'alert-banner active alert-error';
+        errBox.textContent = 'Server failure during PATCH alteration.';
+      }
+    };
+
+    // 10. Handle Delete Registration (DELETE /api/customers/:id)
+    async function handleDelete(id) {
+      const confirmed = window.confirm(`Confirm Deletion:\nAre you sure you want to delete customer registration "${id}"?\nThis operation is permanent.`);
+      if (!confirmed) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/customers/${encodeURIComponent(id)}`, {
+          method: 'DELETE'
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          setSystemAlert(data.error || 'Failed to delete customer record.', 'error');
+          return;
+        }
+
+        setSystemAlert(`Customer registration ${id} was removed.`, 'info');
+
+        if (selectedCustomer && selectedCustomer.customerId === id) {
+          selectedCustomer = null;
+        }
+
+        await fetchRegistrations();
+      } catch (err) {
+        setSystemAlert('Server error during DELETE request.', 'error');
+      }
+    }
+
+    // 11. Search Filter & Refresh
+    filterInput.addEventListener('input', () => {
+      fetchRegistrations();
+    });
+
+    document.getElementById('btn-refresh').onclick = () => {
+      fetchRegistrations();
+      setSystemAlert('Directory synchronized from server.', 'info');
+    };
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Initial Load
+    fetchRegistrations();
+  </script>
+</body>
+
+</html>

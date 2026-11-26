@@ -1,0 +1,21 @@
+{
+  "name": "exp3-dining-dashboard",
+  "version": "1.0.0",
+  "description": "Exp 3 - Dining Hall Reservation Management Dashboard with Express CRUD Routing",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.22.3"
+  },
+  "keywords": [
+    "express",
+    "crud",
+    "routing",
+    "dashboard",
+    "dining-hall"
+  ],
+  "author": "",
+  "license": "ISC"
+}
